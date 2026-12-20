@@ -1,6 +1,6 @@
 # Community release checks
 
-[Community Plugins](https://github.com/jxlarrea/kiosk-satellite-plugins#community-plugins) requires a public single-plugin repository, all source, a GitHub-recognized license and a stable Actions-built release. Keep this alpha private pending the owner's publication and licensing choices.
+[Community Plugins](https://github.com/jxlarrea/kiosk-satellite-plugins#community-plugins) requires a public single-plugin repository, all source, a GitHub-recognized license and a stable Actions-built release. Keep this beta private pending the owner's publication and licensing choices.
 
 1. Verify the lowest supported published Kiosk version, including the template wizard, touch controls, Home Assistant artwork and optional screensaver. Test the three templates on clean installations. Verify a narrow portrait display, rotation, a queue transfer, missing artwork, radio without a duration and a track change during a failed cover download.
 2. Audit source, issue templates, screenshots and history for personal info, server addresses, rights and credentials. Resolve the license and update both LICENSE and the manifest. Confirm the README describes all settings and data flows. Keep the ID stable. The icon is optional.

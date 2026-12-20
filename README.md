@@ -2,7 +2,7 @@
 
 A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap anywhere on the waveform to jump to that point, or drag the white marker and release to seek. The same gesture works on the plain timeline before analysis finishes. Seeking requires a known track length and a configured Home Assistant player that supports seeking. Tap the cover or the lower-right button to dismiss the screensaver and open Kiosk’s standard Now Playing controls.
 
-**Private alpha · 0.2.0-alpha.17** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
+**Private beta · 0.2.0-beta.1** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
 
 ### Echo Show 5 · compact layout
 
@@ -16,7 +16,7 @@ A full-screen music player for Kiosk Satellite. The cover sets the background co
 
 ### Community Plugins
 
-Private alpha. The following install link is for the future public release. The player is awaiting publication and review.
+Private beta. The following install link is for the future public release. The player has not been submitted for review. For the [private beta](https://github.com/potseeslc/ks-stream-player/releases/tag/v0.2.0-beta.1), download the ZIP beginning with `ks-stream-player-` and its checksum. Install that ZIP directly using the manual instructions below, starting at step 3. The separate waveform helper ZIP is for Home Assistant only.
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-stream-player)
 
@@ -42,7 +42,7 @@ Playback controls and the normal timeline work without a Music Assistant token. 
 Kiosk’s display scaling affects row height. If you see a strip underneath the player, increase the row count by one. Leave **Full bleed** off for an ordinary card embedded alongside other controls.
 
 ## Connect the waveform through Home Assistant
-Copy `custom_components/ks_stream_player` into Home Assistant's `config/custom_components/`, restart Core, and add **KS Stream Player** in Devices & services. The existing Music Assistant integration must be configured. No additional credentials are needed.
+Extract the optional `ha-waveform-bridge.zip` on your computer. Copy `custom_components/ks_stream_player` into Home Assistant's `config/custom_components/`, restart Core, and add **KS Stream Player** in Devices & services. The existing Music Assistant integration must be configured. No additional credentials are needed.
 
 The response-only action `ks_stream_player.get_waveform` accepts a Music Assistant media player entity ID in `entity_id`. It checks entity read permission, uses the player's active queue (including a group queue), and returns the current track's title, first artist, duration and normalized RMS bins. Missing analysis returns empty bins. It depends on Home Assistant's Music Assistant runtime client and exposes no generic command proxy. Remove the config entry to unregister the action.
 

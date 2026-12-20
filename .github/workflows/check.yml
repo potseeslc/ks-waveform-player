@@ -27,6 +27,8 @@ jobs:
           java -ea -cp "$RUNNER_TEMP" stream.SignalTest
           java -ea -cp "$RUNNER_TEMP" stream.LayoutTest
           python3 build.py sdk
+          zip -q dist/ha-waveform-bridge.zip $(git ls-files custom_components/ks_stream_player) LICENSE
+          (cd dist && sha256sum ha-waveform-bridge.zip > ha-waveform-bridge.zip.sha256)
       - uses: actions/upload-artifact@v4
         with:
           name: ks-stream-player
@@ -35,7 +37,7 @@ jobs:
             dist/*.sha256
             dist/kiosk-satellite-plugin.json
   publish-assets:
-    if: github.event_name == 'release' && !github.event.release.prerelease
+    if: github.event_name == 'release'
     needs: package
     runs-on: ubuntu-24.04
     permissions:
@@ -45,16 +47,22 @@ jobs:
         with:
           name: ks-stream-player
           path: dist
-      - name: Verify and attach the stable package
+      - name: Verify and attach the release package
         working-directory: dist
         env:
+          PRERELEASE: ${{ github.event.release.prerelease }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           version=$(jq -r .version kiosk-satellite-plugin.json)
-          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          if [[ "$PRERELEASE" == true ]]; then
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+$ ]]
+          else
+            [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          fi
           [[ "${GITHUB_REF_NAME#v}" == "$version" ]]
           zip="ks-stream-player-$version.zip"
           sha256sum --check "$zip.sha256"
           unzip -p "$zip" kiosk-satellite-plugin.json | cmp - kiosk-satellite-plugin.json
-          gh release upload "$GITHUB_REF_NAME" kiosk-satellite-plugin.json "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY"
+          sha256sum --check ha-waveform-bridge.zip.sha256
+          gh release upload "$GITHUB_REF_NAME" kiosk-satellite-plugin.json "$zip" "$zip.sha256" ha-waveform-bridge.zip ha-waveform-bridge.zip.sha256 --repo "$GITHUB_REPOSITORY"
