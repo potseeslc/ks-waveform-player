@@ -228,7 +228,14 @@ public final class Stream implements KioskPlugin {
                     Map<String,Object> palette=new HashMap<>();
                     palette.put("edge",colors[0]); palette.put("mid",colors[1]); palette.put("end",colors[2]);
                     palette.put("accent",colors[3]);
-                    publish(id,"palette",palette);
+                    synchronized(Stream.this){
+                        if(stopped || id!=generation) return;
+                        if(!palette.equals(view.get("palette"))) publish(id,"palette",palette);
+                        // Kiosk can report a new title before its bitmap catches up.
+                        // Recheck early successes too, without polling for the rest of the song.
+                        if(attempt<2) workers.schedule(()->artwork(id,attempt+1),
+                            attempt==0 ? 4 : 12,TimeUnit.SECONDS);
+                    }
                 }catch(RuntimeException failure){
                     if(attempt<6 && id==generation) workers.schedule(()->artwork(id,attempt+1),
                         Math.min(30, 2L << attempt),TimeUnit.SECONDS);
