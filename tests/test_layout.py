@@ -6,11 +6,14 @@ class LayoutTest(unittest.TestCase):
     def test_card(self):
         source=(root/'assets/cards/stream.json').read_text()
         self.assertEqual(render(),source)
+        self.assertLess(len(source.encode()),65536)
+        self.assertNotIn("/details",source)
         wide,tall=json.loads(source)['child']['children']
         self.assertEqual([wide['type'],tall['type']],['row','column'])
         for layout in (wide,tall):
-            icon,native,proxy=layout['children'][0]['children']
-            self.assertNotIn('visible',icon)
+            icon,native,proxy,panel=layout['children'][0]['children']
+            self.assertIn('data.panel.mode',icon['visible'])
+            self.assertEqual(panel['height'],native['height'])
             self.assertEqual(proxy["fit"],"cover")
             self.assertEqual(proxy['src'],'=source.attributes.entity_picture')
             self.assertIn('media_title == player.title',proxy['visible'])

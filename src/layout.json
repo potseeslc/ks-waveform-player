@@ -17,7 +17,6 @@
     "children": [
       {
         "type": "stack", "flex": 10, "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
-        "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-stream-player/details"},
         "children": [
           {"type": "box", "align": "center",
            "child": {"type": "icon", "icon": "mdi:music", "size": 60, "color": "#FFFFFF"}},
@@ -81,7 +80,7 @@
               "tap": {"action": "player", "command": "next"},
               "child": {"type": "icon", "icon": "mdi:skip-next", "color": "#FFFFFF", "size": 31}}
            ]},
-          {"type": "row", "justify": "center", "align": "center", "gap": "=config.bleed ? max(0, min(((data.layout.panel ?? 510) - 196) / 3, (32 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)))) : 6", "children": [
+          {"type": "row", "justify": "center", "align": "center", "gap": "=config.bleed ? max(0, min(((data.layout.panel ?? 510) - 244) / 4, (32 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)))) : 6", "children": [
             {"type": "box", "width": 48, "height": 48, "align": "center",
              "tap": {"action": "player", "command": "mute"},
              "child": {"type": "icon", "icon": "=player.muted ? 'mdi:volume-off' : 'mdi:volume-high'", "size": 26, "color": "#FFFFFF"}},
@@ -94,9 +93,8 @@
              "tap": {"action": "perform-action", "perform_action": "media_player.repeat_set", "target": {"entity_id": "=target_id"},
                      "data": {"repeat": "=source.attributes.repeat == 'off' ? 'all' : (source.attributes.repeat == 'all' ? 'one' : 'off')"}},
              "child": {"type": "icon", "icon": "=source.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'", "size": 26, "color": "#FFFFFF"}},
-            {"type": "box", "width": 48, "height": 48, "align": "center",
-             "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-stream-player/details"},
-             "child": {"type": "icon", "icon": "mdi:music-box-outline", "size": 26, "color": "#FFFFFF"}}
+            {"type": "box", "width": 48, "height": 48, "align": "center", "radius": 24, "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'queue' ? 0.24 : 0)", "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-stream-player/queue"}, "child": {"type": "icon", "icon": "mdi:playlist-music", "size": 26, "color": "#FFFFFF"}},
+            {"type": "box", "width": 48, "height": 48, "align": "center", "radius": 24, "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'lyrics' ? 0.24 : 0)", "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-stream-player/lyrics"}, "child": {"type": "icon", "icon": "mdi:microphone", "size": 26, "color": "#FFFFFF"}}
           ]}
         ]
       }

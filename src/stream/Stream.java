@@ -14,7 +14,7 @@ public final class Stream implements KioskPlugin {
     private final Map<String,Object> view=new HashMap<>();
     private String identity="";
     private volatile long generation;
-    private boolean stopped;
+    private volatile boolean stopped;
     private int events, cardRead;
     private String speaker="";
     private long bridgeRetryAt;
@@ -192,6 +192,7 @@ public final class Stream implements KioskPlugin {
         }
         publish(id,"title",title);
         boolean active=Boolean.TRUE.equals(current.get("active"));
+        if(!mode.isEmpty()) openPanel(active?mode:"",0,false);
         if(active && Boolean.TRUE.equals(current.get("artwork"))) artwork(id,0);
         if(Boolean.FALSE.equals(settings.get("waveforms"))){
             host.status("Waveforms off · standard timeline",false);
@@ -366,24 +367,101 @@ public final class Stream implements KioskPlugin {
             });
         });
     }
-    @Override public synchronized void execute(String command,Map<String,Object> args){
-        if(stopped || !"details".equals(command) || current==null
-                || !Boolean.TRUE.equals(current.get("active"))) return;
-        long id=generation;
-        // On a native dashboard screensaver, opening the overlay first is a silent no-op.
-        host.executeCommand("stopScreensaver", Collections.emptyMap(), (ok,data,error)->{
-            synchronized(Stream.this){
-                if(stopped || id!=generation) return;
-                if(!ok){host.status("Could not dismiss screensaver",true);return;}
-                workers.schedule(()->openDetails(id),550,TimeUnit.MILLISECONDS);
+    private String mode="";
+    private int page;
+    private volatile long request;
+    private Panel shown;
+    private ScheduledFuture<?> polling;
+
+    private void panelData(long seq,Map<String,Object> map){
+        if(stopped || seq!=request) return;
+        try {host.publishCardData("panel",map);}
+        catch(IllegalStateException busy){
+            workers.schedule(()->{synchronized(Stream.this){panelData(seq,map);}},350,TimeUnit.MILLISECONDS);
+        }
+    }
+    private void openPanel(String next,int number,boolean quiet){
+        if(polling!=null) polling.cancel(false);
+        long seq=++request;
+        mode=next;
+        page=number;
+        if(!quiet) shown=null;
+        Map<String,Object> message=new HashMap<>();
+        message.put("mode",next);
+        if(next.isEmpty()){
+            panelData(seq,message);
+            return;
+        }
+        String url=text(settings,"server"),token=text(settings,"token");
+        if(!Signal.direct(settings) || url.isEmpty() || token.isEmpty()){
+            message.put("note","Connect Music Assistant in the plugin settings");
+            panelData(seq,message);
+            return;
+        }
+        if(!quiet){
+            message.put("note","Loading…");
+            panelData(seq,new HashMap<>(message));
+        }
+        String name=text(current,"playerName"), override=text(settings,"playerId");
+        String title=text(current,"title"), artist=text(current,"artist");
+        boolean local=Boolean.TRUE.equals(settings.get("localHttp"));
+        workers.execute(()->{
+            if(seq!=request || stopped) return;
+            try {
+                Panel panel=new Panel(new Analysis(url,token,local),next,number);
+                panel.load(name,override,title,artist);
+                synchronized(Stream.this){
+                    if(seq!=request || stopped) return;
+                    if(shown==null || !shown.data.equals(panel.data)) panelData(seq,panel.data);
+                    shown=panel;
+                    if("queue".equals(mode)) polling=workers.schedule(()->{
+                        synchronized(Stream.this){
+                            if(seq==request && !stopped) openPanel(mode,page,true);
+                        }
+                    },15,TimeUnit.SECONDS);
+                }
+            }catch(Exception failure){
+                synchronized(Stream.this){
+                    if(seq!=request || stopped) return;
+                    shown=null;
+                    message.put("note",failure instanceof Analysis.AccessDenied ?
+                        "Check Music Assistant permissions" : "Couldn’t load "+next+". Tap to retry.");
+                    panelData(seq,message);
+                }
             }
         });
     }
-    private synchronized void openDetails(long id){
-        if(stopped || id!=generation) return;
-        host.executeCommand("showNowPlaying",Collections.emptyMap(),(ok,data,error)->{
-            if(!ok && id==generation) host.status("Could not open Now Playing",true);
-        });
+    @Override public synchronized void execute(String command,Map<String,Object> args){
+        if(stopped || current==null) return;
+        if("cover".equals(command)){openPanel("",0,false);return;}
+        if(!Boolean.TRUE.equals(current.get("active"))) return;
+        if("queue".equals(command) || "lyrics".equals(command)){
+            openPanel(command.equals(mode)?"":command,0,false);
+        }else if("retry".equals(command) && !mode.isEmpty()) openPanel(mode,page,false);
+        else if(shown!=null && ("prevpage".equals(command)||"nextpage".equals(command))){
+            boolean next="nextpage".equals(command);
+            if(Boolean.TRUE.equals(shown.data.get(next?"next":"prev"))) openPanel(mode,page+(next?1:-1),false);
+        }else if(shown!=null && "queue".equals(mode) && command.matches("choose[0-3]")){
+            Panel panel=shown;
+            shown=null;
+            if(polling!=null) polling.cancel(false);
+            long seq=++request;
+            workers.execute(()->{
+                boolean success=false;
+                try{if(request==seq && !stopped) success=panel.play(command.charAt(6)-'0');}
+                catch(Exception ignored){}
+                synchronized(Stream.this){
+                    if(stopped || request!=seq) return;
+                    if(success) openPanel("",0,false);
+                    else{
+                        Map<String,Object> error=new HashMap<>();
+                        error.put("mode","queue");
+                        error.put("note","Couldn’t play that track. Tap to refresh.");
+                        panelData(seq,error);
+                    }
+                }
+            });
+        }
     }
-    @Override public synchronized void stop(){stopped=true;generation++;workers.shutdownNow();}
+    @Override public synchronized void stop(){stopped=true;generation++;request++;workers.shutdownNow();}
 }

@@ -30,8 +30,18 @@ public class AnalysisTest {
                 String response=switch(cmd){
                     case "players/all" -> list;
                     case "player_queues/get_active_queue" -> """
-                        {"current_item":{"duration":180,"media_item":{"media_type":"track","name":"Song","artists":[{"name":"Band"}]},
+                        {"queue_id":"q","current_index":0,"current_item":{"queue_item_id":"now","duration":180,"media_item":{"media_type":"track","name":"Song","artists":[{"name":"Band"}]},
                         "streamdetails":{"provider":"library","item_id":"123"}}}
+                        """;
+                    case "player_queues/items" -> """
+                        [{"queue_item_id":"next","name":"Later"}]
+                        """;
+                    case "player_queues/play_index" -> {
+                        assert body.getJSONObject("args").getString("index").equals("next");
+                        yield "null";
+                    }
+                    case "metadata/get_track_lyrics" -> """
+                        [null,"[00:12.20]Demo"]
                         """;
                     case "audio_analysis/wave_form" -> bins;
                     default -> throw new AssertionError(cmd);
@@ -66,6 +76,22 @@ public class AnalysisTest {
             assert api.fetch("a","Other","Band",180000).isEmpty();
             assert !calls.contains("audio_analysis/wave_form");
             assert !api.fetch("a","Song","Band",180000).isEmpty();
+            Panel queue=new Panel(api,"queue",0);
+            queue.load("Room","a","Song","Band");
+            assert queue.ids.equals(List.of("next"));
+            assert !queue.play(1);
+            assert queue.play(0);
+            queue.current="changed";
+            assert !queue.play(0);
+            assert Collections.frequency(calls,"player_queues/play_index")==1;
+            Panel words=new Panel(api,"lyrics",0);
+            words.load("Room","a","Song","Band");
+            assert words.data.get("times").equals(List.of(12.2));
+            assert words.data.get("lines").equals(List.of("Demo"));
+            Panel plain=new Panel(api,"lyrics",1);
+            plain.lyrics("a\nb\nc\nd","");
+            assert plain.data.get("lines").equals(List.of("d"));
+            assert !plain.data.containsKey("times");
             bins="null";
             assert api.fetch("a","Song","Band",180000).isEmpty();
             for(int denied:List.of(401,403)){

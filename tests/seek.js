@@ -42,14 +42,14 @@ for (const layout of card.child.children) {
     if (node.tap) taps.push(node.tap);
     Object.values(node).forEach(collect);
   }
-  collect(layout);
+  collect(layout.children[1]);
   assert.deepEqual(taps.map(t => t.command || t.perform_action || t.navigation_path),
-    ['ks://plugin/ks-stream-player/details','previous','play_pause','next','mute',
-     'media_player.shuffle_set','media_player.repeat_set','ks://plugin/ks-stream-player/details']);
+    ['previous','play_pause','next','mute',
+     'media_player.shuffle_set','media_player.repeat_set','ks://plugin/ks-stream-player/queue','ks://plugin/ks-stream-player/lyrics']);
   const source = {attributes: {shuffle:false,repeat:'off'}};
-  assert.equal(eval(taps[5].data.shuffle.slice(1)),true);
+  assert.equal(eval(taps[4].data.shuffle.slice(1)),true);
   for (const expected of ['all','one','off']) {
-    source.attributes.repeat=eval(taps[6].data.repeat.slice(1));
+    source.attributes.repeat=eval(taps[5].data.repeat.slice(1));
     assert.equal(source.attributes.repeat,expected);
   }
 }

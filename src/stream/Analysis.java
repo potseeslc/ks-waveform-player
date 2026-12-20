@@ -38,7 +38,7 @@ final class Analysis {
         return "Music Assistant connected · "+channel+" · "+detail;
     }
 
-    private Object call(String command, JSONObject args) throws Exception {
+    Object call(String command, JSONObject args) throws Exception {
         HttpURLConnection c=(HttpURLConnection)endpoint.openConnection();
         try {
             c.setInstanceFollowRedirects(false);
