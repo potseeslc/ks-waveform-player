@@ -1,15 +1,19 @@
-# KS Stream Player 0.2.0-beta.12
+# KS Stream Player 0.2.0-beta.13
 
 Private release candidate for testing. The minimum version is Kiosk Satellite 2026.12.28 because earlier builds ignore scrolling on clipped groups. [Native scrolling](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#touch) and [native waveform access](https://github.com/jxlarrea/kiosk-satellite/issues/2038#issuecomment-7893441258) both need a hardware check.
 
 ## Install on one test screen
 
 1. Confirm the published Kiosk version and Music Assistant 2.10 or newer. Save the current plugin ZIP and a private dashboard/settings backup. Keep credentials out of screenshots and bug reports.
-2. Use a successful Card checks artifact for the intended commit. Verify the inner ZIP with `shasum -a 256 -c ks-stream-player-0.2.0-beta.12.zip.sha256`. Install only the player ZIP in Plugin Manager. Review the new Music Assistant permission.
+2. Use a successful Card checks artifact for the intended commit. Verify the inner ZIP with `shasum -a 256 -c ks-stream-player-0.2.0-beta.13.zip.sha256`. Install only the player ZIP in Plugin Manager. Review the new Music Assistant permission.
 3. Choose Kiosk Satellite under Connection, confirm Kiosk’s Music Assistant login and speaker, then start music. Existing dashboards can stay in place. On a new installation use Start from template → Plugins → Stream Player.
 4. Confirm the status says Kiosk Music Assistant. Do not remove old credentials until the upgrade and rollback paths have been checked.
 
-## Changes to check in beta.12
+## First use in beta.13
+
+Start music and wait for the full-screen player. The cover should show a six-second tip once per device. Open the queue or lyrics and make sure the tip stays off the controls. Double-tap the cover to return to the dashboard. Playback should continue. Check the next idle cycle and restart the plugin. The tip should stay gone. An ordinary dashboard card should never show it.
+
+## Regression checks from beta.12
 
 - Point the card at a different room playing a different song. Seek, shuffle and repeat should disappear. Switch back to the right room and verify they return.
 - Switch profiles while the queue is loading, then again while lyrics are visible. Both panels should close. A profile without media access should see no player.

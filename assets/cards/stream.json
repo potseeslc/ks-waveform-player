@@ -69,6 +69,26 @@
        },
        {
         "type": "box",
+        "align": "bottom",
+        "width": "=min(310, (config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)) - 20)",
+        "margin": 10,
+        "padding": 10,
+        "radius": 16,
+        "fill": "=alpha(color('#000000'), 0.82)",
+        "visible": "=config.bleed && data.tip.show == true && data.panel.mode != 'lyrics' && data.panel.mode != 'queue'",
+        "opacity": "=data.tip.fade == true ? 0 : 0.99",
+        "animate": 300,
+        "child": {
+         "type": "text",
+         "text": "Double-tap the cover to exit.\nQuick Controls \u2192 Screensaver to return.",
+         "size": 14,
+         "align": "center",
+         "color": "#FFFFFF",
+         "max_lines": 4
+        }
+       },
+       {
+        "type": "box",
         "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
         "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
         "align": "center",
@@ -702,6 +722,26 @@
         "fit": "cover",
         "radius": "=config.bleed ? (28 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : 10",
         "align": "center"
+       },
+       {
+        "type": "box",
+        "align": "bottom",
+        "width": "=min(310, (config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)) - 20)",
+        "margin": 10,
+        "padding": 10,
+        "radius": 16,
+        "fill": "=alpha(color('#000000'), 0.82)",
+        "visible": "=config.bleed && data.tip.show == true && data.panel.mode != 'lyrics' && data.panel.mode != 'queue'",
+        "opacity": "=data.tip.fade == true ? 0 : 0.99",
+        "animate": 300,
+        "child": {
+         "type": "text",
+         "text": "Double-tap the cover to exit.\nQuick Controls \u2192 Screensaver to return.",
+         "size": 14,
+         "align": "center",
+         "color": "#FFFFFF",
+         "max_lines": 4
+        }
        },
        {
         "type": "box",

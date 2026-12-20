@@ -3,6 +3,8 @@ package stream;
 import android.graphics.Bitmap;
 import android.graphics.BitmapFactory;
 import android.util.Base64;
+import java.io.File;
+import java.io.IOException;
 import java.util.*;
 import java.util.concurrent.*;
 import me.jxl.kiosk.plugins.*;
@@ -77,6 +79,15 @@ public final class Stream implements KioskPlugin {
             synchronized(Stream.this){
                 if(stopped || request!=cardRead) return;
                 String next=ok ? Signal.cardSpeaker(data) : "";
+                if(ok && data instanceof Map){
+                    Object cards=((Map<?,?>)data).get("cards");
+                    Object rows=cards instanceof Map ? ((Map<?,?>)cards).get("stream") : null;
+                    fullBleed=false;
+                    if(rows instanceof List) for(Object row:(List<?>)rows){
+                        if(row instanceof Map && Boolean.TRUE.equals(((Map<?,?>)row).get("bleed"))) fullBleed=true;
+                    }
+                    checkTip();
+                }
                 String previous=speaker;
                 speaker=next;
                 if(current!=null && !previous.equals(next)) refresh();
@@ -161,6 +172,69 @@ public final class Stream implements KioskPlugin {
         });
     }
 
+    // A placed card may be behind a clock or an ordinary dashboard. Wait for
+    // both visibility signals before spending the device's one reminder.
+    private File tipMarker;
+    private boolean tipDone, cardShown, nativeSaver, fullBleed;
+    private int cardEvents, saverEvents;
+    private ScheduledFuture<?> tipDelay;
+
+    private void watchTip(){
+        try {
+            tipMarker=new File(host.dataDirectory(),"cover-dismissal-seen");
+            tipDone=tipMarker.exists();
+        } catch(RuntimeException unavailable){tipMarker=null;}
+        if(tipDone) return;
+        host.subscribe("dashboard.cards");
+        host.subscribe("screensaver.view");
+        host.executeCommand("getCardState",Collections.emptyMap(),(ok,data,error)->{
+            synchronized(Stream.this){
+                if(!stopped && cardEvents==0 && ok && data instanceof Map) cardState((Map<?,?>)data);
+            }
+        });
+        host.executeCommand("getScreensaverAppearance",Collections.emptyMap(),(ok,data,error)->{
+            synchronized(Stream.this){
+                if(!stopped && saverEvents==0 && ok && data instanceof Map) saverState((Map<?,?>)data);
+            }
+        });
+    }
+    private void cardState(Map<?,?> data){
+        cardEvents++;
+        Object count=data.get("shown");
+        cardShown=count instanceof Number && ((Number)count).intValue()>0;
+        checkTip();
+    }
+    private void saverState(Map<?,?> data){
+        saverEvents++;
+        nativeSaver="native_dashboard".equals(data.get("view"));
+        checkTip();
+    }
+    private boolean canShowTip(){
+        return !stopped && mediaAllowed && fullBleed && nativeSaver && cardShown
+            && playing && mode.isEmpty() && Boolean.TRUE.equals(view.get("allowed"));
+    }
+    private void checkTip(){
+        if(!tipDone && tipDelay==null && canShowTip())
+            tipDelay=timers.schedule(this::showTip,600,TimeUnit.MILLISECONDS);
+    }
+    private synchronized void showTip(){
+        tipDelay=null;
+        if(!canShowTip()) return;
+        tipDone=true;
+        enqueue("tip",Collections.singletonMap("show",true));
+        if(tipMarker!=null){
+            try {tipMarker.createNewFile();}
+            catch(IOException | SecurityException ignored){/* Once this session if storage is read-only. */}
+        }
+        timers.schedule(()->{
+            Map<String,Object> fade=new HashMap<>();
+            fade.put("show",true);
+            fade.put("fade",true);
+            enqueue("tip",fade);
+        },6,TimeUnit.SECONDS);
+        timers.schedule(()->enqueue("tip",Collections.singletonMap("show",false)),6400,TimeUnit.MILLISECONDS);
+    }
+
     @Override public synchronized void start(PluginHost h, Map<String,Object> config) {
         host=h;
         settings=new HashMap<>(config);
@@ -168,6 +242,7 @@ public final class Stream implements KioskPlugin {
         host.subscribe("player.state");
         host.subscribe("cards.settings");
         host.subscribe("user.state");
+        watchTip();
         measureDisplay();
         timers.scheduleWithFixedDelay(this::measureDisplay, 10, 10, TimeUnit.SECONDS);
         readUser(0);
@@ -271,6 +346,8 @@ public final class Stream implements KioskPlugin {
     }
     @Override public synchronized void onEvent(String event,Map<String,Object> data){
         if(stopped) return;
+        if(event.equals("ks.dashboard.cards")){cardState(data);return;}
+        if(event.equals("ks.screensaver.view")){saverState(data);return;}
         if(event.equals("ks.user.state")){changeUser(data);return;}
         if(!mediaAllowed) return;
         if(!subscription.isEmpty() && event.equals("ks.ha.subscription."+subscription)) resolved(data);
@@ -293,6 +370,7 @@ public final class Stream implements KioskPlugin {
             identity=id;
             refresh();
         }
+        checkTip();
     }
     private synchronized void publish(long id,String key,Object value){
         if(stopped || id!=generation) return;
@@ -529,6 +607,7 @@ public final class Stream implements KioskPlugin {
         Map<String,Object> message=new HashMap<>();
         message.put("mode",next);
         if(next.isEmpty()){
+            checkTip();
             panelData(seq,message);
             return;
         }

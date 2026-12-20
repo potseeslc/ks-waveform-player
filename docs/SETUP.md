@@ -23,7 +23,7 @@ Set the card’s **Tap action** to **None** if tapping the background brings up 
 3. Turn off both stock Now Playing options that open it when playback starts and in place of the screensaver.
 4. Enable **Show native dashboard screensaver during music** in the plugin.
 
-Playback opens the card. Double-tap to leave until the next idle timeout. After 15 seconds of paused or stopped playback, the override clears and the usual screensaver applies. Disabling the plugin also releases its override. To switch back to the stock player, re-enable the two stock options.
+Playback opens the card. Double-tap the cover to return to your dashboard until the next idle timeout. Music keeps playing. To return immediately while music plays, open **Quick Controls → Screensaver**. The floating player icon opens Kiosk’s built-in player. A short reminder appears on first use. The plugin saves an empty file on the device to remember that it showed the tip. After 15 seconds of paused or stopped playback, the override clears and the usual screensaver applies. Disabling the plugin also releases its override. To switch back to the stock player, re-enable the two stock options.
 
 ## Choose a connection
 

@@ -12,7 +12,11 @@ class LayoutTest(unittest.TestCase):
         wide,tall=json.loads(source)['child']['children']
         self.assertEqual([wide['type'],tall['type']],['row','column'])
         for layout in (wide,tall):
-            icon,native,proxy,panel=layout['children'][0]['children']
+            icon,native,proxy,tip,panel=layout['children'][0]['children']
+            self.assertIn('Double-tap',tip['child']['text'])
+            self.assertIn('data.tip.show',tip['visible'])
+            self.assertNotIn('tap',tip)
+            self.assertNotIn('double_tap',tip)
             self.assertIn('data.panel.mode',icon['visible'])
             self.assertEqual(panel['height'],native['height'])
             self.assertEqual(proxy["fit"],"cover")

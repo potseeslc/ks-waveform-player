@@ -4,7 +4,7 @@ I built this so I could see what was playing and pick the next song without gett
 
 ![Landscape tablet showing the cover and a pink waveform for Loss Aversion](docs/images/tablet.jpg)
 
-**Private beta · 0.2.0-beta.12**
+**Private beta · 0.2.0-beta.13**
 
 This build needs [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) or later on Android 7 or newer. If you’re running an older version of Kiosk, stay on beta.9. Both photos show the previous build. Queue scrolling and waveform access through Kiosk still need testing on hardware.
 
@@ -12,11 +12,13 @@ This build needs [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-
 
 ### Manual
 
-1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml) for beta.12. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
-2. In Kiosk Satellite, open **Settings → Plugin Manager** and turn on **Enable Plugins**. Install `ks-stream-player-0.2.0-beta.12.zip`, review the permissions and enable the plugin. Leave `ha-waveform-bridge.zip` alone for this setup.
+1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml) for beta.13. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
+2. In Kiosk Satellite, open **Settings → Plugin Manager** and turn on **Enable Plugins**. Install `ks-stream-player-0.2.0-beta.13.zip`, review the permissions and enable the plugin. Leave `ha-waveform-bridge.zip` alone for this setup.
 3. Connect Music Assistant under **Settings → Media Player → Music Assistant**. Under **Player**, pick the speaker this screen should follow. On an Echo Show playing through its own speaker, keep local Sendspin selected.
 4. In the native dashboard editor, choose **Start from template → Plugins → Stream Player**. Pick **Small display**, **Landscape tablet** or **Portrait tablet**. Apply the included skin and leave **Speaker override** blank.
 5. Play a song on that speaker. Check that the title matches, then open **Up next**. If you’re upgrading from a direct connection, [check your saved settings](docs/SETUP.md#choose-a-connection) before removing a token.
+
+If you use the player as a screensaver, turn on **Double tap to dismiss** under **Native Dashboard** in Kiosk’s screensaver settings. This leaves single taps free for the controls.
 
 Manual installs need manual updates. You can also [add the card to an existing dashboard](docs/SETUP.md#fit-the-card-to-an-existing-dashboard) or [show it only while music plays](docs/SETUP.md#show-the-player-automatically).
 
@@ -29,6 +31,8 @@ The plugin is still private. The button below will work once a public release is
 ## Using the player
 
 ![Small display layout on an Echo Show 5 playing Don’t Follow](docs/images/echo-show-5.jpg)
+
+**Back to the dashboard.** Double-tap the cover. The music keeps playing. To bring it back while music plays, swipe right to **Quick Controls** and tap **Screensaver** (the moon icon). The floating player button opens Kiosk’s own player. If one tap closes the player, turn on **Double tap to dismiss** under **Native Dashboard** in Kiosk’s screensaver settings.
 
 **Seek.** Tap the waveform or drag the marker and release. The brighter section shows how much you’ve heard. You can do the same on the plain line if the track has a duration and the player supports seeking.
 

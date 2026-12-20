@@ -11,6 +11,8 @@ public class StreamTest implements PluginHost {
     final Set<String> subscriptions=new HashSet<>();
     volatile int starts, clears, reads, follows, unfollows;
     CommandCallback startup;
+    String directory;
+    public String dataDirectory(){return directory;}
     static final Map<String,Object> playing=Map.of("active",true,"playing",true,
         "title","Song","playerName","Room","artist","Band");
     static Map<String,Object> user(String id,boolean media){
@@ -30,7 +32,12 @@ public class StreamTest implements PluginHost {
             case "getNowPlaying": reads++; cb.onResult(true,playing,null); return;
             case "startScreensaver": cb.onResult(++starts>1,null,null); return;
             case "clearScreensaverMode": cb.onResult(++clears>1,null,null); return;
-            case "setScreensaverMode": case "getDeviceInfo": case "getCardSettings":
+            case "getCardState": cb.onResult(true,Map.of("shown",1),null);return;
+            case "getScreensaverAppearance": cb.onResult(true,Map.of("view","clock"),null);return;
+            case "getCardSettings":
+                cb.onResult(true,Map.of("cards",Map.of("stream",List.of(Map.of("bleed",true)))),null);
+                return;
+            case "setScreensaverMode": case "getDeviceInfo":
                 cb.onResult(true,Map.of(),null);return;
             default: throw new AssertionError(cmd);
         }
@@ -44,6 +51,8 @@ public class StreamTest implements PluginHost {
     }
     public static void main(String[] args) throws Exception {
         var host=new StreamTest();
+        var dir=java.nio.file.Files.createTempDirectory("stream-tip");
+        host.directory=dir.toString();
         var plugin=new Stream();
         try {
             plugin.start(host,Map.of("connection","Home Assistant bridge","musicScreen",true,"waveforms",false));
@@ -54,6 +63,12 @@ public class StreamTest implements PluginHost {
             assert host.clears==2 && host.reads==1;
             plugin.onEvent("ks.player.state",playing);
             assert host.starts==2;
+            assert !host.cards.containsKey("tip");
+            plugin.onEvent("ks.screensaver.view",Map.of("view","native_dashboard"));
+            await(()->Boolean.TRUE.equals(host.cards.getOrDefault("tip",Map.of()).get("show")));
+            await(()->Boolean.TRUE.equals(host.cards.get("tip").get("fade")));
+            await(()->Boolean.FALSE.equals(host.cards.get("tip").get("show")));
+            assert java.nio.file.Files.exists(dir.resolve("cover-dismissal-seen"));
             plugin.execute("queue",Map.of());
             await(()->"queue".equals(host.cards.get("panel").get("mode")));
             plugin.onEvent("ks.user.state",user("two",true));
@@ -66,5 +81,15 @@ public class StreamTest implements PluginHost {
             assert host.reads==2 && host.clears==3 && host.unfollows==2;
             assert "".equals(host.cards.get("panel").get("mode"));
         } finally {plugin.stop();}
+        var restart=new Stream();
+        host.subscriptions.clear();
+        try {
+            restart.start(host,Map.of());
+            assert !host.subscriptions.contains("screensaver.view");
+        } finally {
+            restart.stop();
+            java.nio.file.Files.delete(dir.resolve("cover-dismissal-seen"));
+            java.nio.file.Files.delete(dir);
+        }
     }
 }

@@ -61,6 +61,13 @@ def add_panel(art):
             queue,words]))
     for block in art['children']:
         block['visible']="=data.panel.mode != 'lyrics' && data.panel.mode != 'queue' && ("+block.get('visible','=true')[1:]+")"
+    # Keep it inside the artwork, away from scrubbing and both scroll panels.
+    art['children'].append(dict(type='box',align='bottom',width=f'=min(310, ({height[1:]}) - 20)',
+        margin=10,padding=10,radius=16,fill="=alpha(color('#000000'), 0.82)",
+        visible="=config.bleed && data.tip.show == true && data.panel.mode != 'lyrics' && data.panel.mode != 'queue'",
+        opacity="=data.tip.fade == true ? 0 : 0.99",animate=300,
+        child=dict(type='text',text='Double-tap the cover to exit.\nQuick Controls → Screensaver to return.',
+                   size=14,align='center',color='#FFFFFF',max_lines=4)))
     art['children'].append(panel)
 
 def render():
