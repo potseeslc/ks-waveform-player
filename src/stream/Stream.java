@@ -88,6 +88,7 @@ public final class Stream implements KioskPlugin {
     }
     private void update(Map<?,?> data){
         if(stopped) return;
+        boolean wasPlaying=playing;
         playing=Boolean.TRUE.equals(data.get("playing"));
         syncScreen();
         current=new HashMap<>();
@@ -95,7 +96,12 @@ public final class Stream implements KioskPlugin {
             current.put(key,data.get(key));
         String id=Arrays.asList(current.get("active"),current.get("playerName"),current.get("title"),
             current.get("artist"),current.get("album"),current.get("durationMs"),current.get("artwork")).toString();
-        if(!id.equals(identity)){ identity=id; refresh(); }
+        // A paused local speaker can retain metadata after MA releases the queue.
+        // On resuming the same song, retry any analysis missed while idle.
+        if(!id.equals(identity) || (playing && !wasPlaying && !view.containsKey("points"))){
+            identity=id;
+            refresh();
+        }
     }
     private synchronized void publish(long id,String key,Object value){
         if(stopped || id!=generation) return;
