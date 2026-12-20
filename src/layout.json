@@ -96,7 +96,7 @@
                      "data": {"repeat": "=source.attributes.repeat == 'off' ? 'all' : (source.attributes.repeat == 'all' ? 'one' : 'off')"}},
              "child": {"type": "icon", "icon": "=source.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'", "size": 26, "color": "#FFFFFF"}},
             {"type": "box", "width": 48, "height": 48, "align": "center", "radius": 24, "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'queue' ? 0.24 : 0)", "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-stream-player/queue"}, "child": {"type": "icon", "icon": "mdi:playlist-music", "size": 26, "color": "#FFFFFF"}},
-            {"type": "box", "width": 48, "height": 48, "align": "center", "radius": 24, "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'lyrics' ? 0.24 : 0)", "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-stream-player/lyrics"}, "child": {"type": "icon", "icon": "mdi:microphone", "size": 26, "color": "#FFFFFF"}}
+            {"type": "box", "width": 48, "height": 48, "align": "center", "radius": 24, "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'lyrics' ? 0.24 : 0)", "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-stream-player/lyrics"}, "child": {"type": "icon", "icon": "mdi:message-text-outline", "size": 26, "color": "#FFFFFF"}}
           ]}
         ]
       }

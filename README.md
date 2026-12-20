@@ -1,8 +1,8 @@
 # KS Stream Player
 
-A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap anywhere on the waveform to jump to that point, or drag the white marker and release to seek. The same gesture works on the plain timeline before analysis finishes. Seeking requires a known track length and a configured Home Assistant player that supports seeking. Tap the playlist or microphone icon to replace the cover with Up next or Lyrics while the controls stay in place. Tap the same icon again or close the panel to restore the artwork.
+A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap anywhere on the waveform to jump to that point, or drag the white marker and release to seek. The same gesture works on the plain timeline before analysis finishes. Seeking requires a known track length and a configured Home Assistant player that supports seeking. Tap the playlist or text bubble icon to replace the cover with Up next or Lyrics while the controls stay in place. Tap the same icon again or close the panel to restore the artwork.
 
-**Private beta · 0.2.0-beta.7 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
+**Private beta · 0.2.0-beta.8 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
 
 ### Echo Show 5 · compact layout
 

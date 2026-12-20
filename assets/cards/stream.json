@@ -762,7 +762,7 @@
           },
           "child": {
            "type": "icon",
-           "icon": "mdi:microphone",
+           "icon": "mdi:message-text-outline",
            "size": 26,
            "color": "#FFFFFF"
           }
@@ -1513,7 +1513,7 @@
           },
           "child": {
            "type": "icon",
-           "icon": "mdi:microphone",
+           "icon": "mdi:message-text-outline",
            "size": 26,
            "color": "#FFFFFF"
           }
