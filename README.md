@@ -37,3 +37,5 @@ The response-only action `ks_stream_player.get_waveform` accepts a Music Assista
 
 ### Echo Show 5
 Use **Compact layout** together with **Full bleed** for a short landscape screen. This combination keeps the cover square, reduces the space between rows and leaves touch targets at least 48 logical pixels wide. Start with a single 12-column card, zero margins and 8 rows for a 788 × 394 logical display. Select the Show's Music Assistant entity for both waveform and shuffle/repeat. Keep the kiosk's local Sendspin speaker selected for playback. Use the automatic playback screen settings above to keep the normal clock when idle.
+
+Choose **Stream Player Full Bleed** as the dedicated dashboard’s skin to remove the outer corner mask. Leave the global skin unchanged.

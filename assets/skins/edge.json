@@ -1,0 +1,5 @@
+{
+  "radius": 0,
+  "colors": {"background": "#000000", "card": "#000000", "border": "#00000000"},
+  "textOnDark": true
+}
