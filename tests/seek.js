@@ -74,3 +74,22 @@ assert.equal(resolve({}, {...playing,name:'Kitchen'},stream,'Hello'),null);
 assert.equal(resolve({}, {...playing,active:false},stream,'Hello'),null);
 assert.equal(resolve({}, {...playing,title:'New'},stream,'New'),null);
 assert.equal(resolve(config,playing,stream,'Hello'),config.entity);
+
+// Counter widths depend on duration and scale only, including minute boundaries.
+for(const layout of card.child.children) {
+  const [elapsed,wave,left]=layout.children[1].children[3].children;
+  assert.equal(wave.type,'vector');
+  const data={layout:{scale:1.1}}, config={bleed:true,compact:false};
+  const {ceil,min}=Math;
+  for(const duration of [259,601,7500]){
+    const player={duration,position:0};
+    for(const side of [elapsed,left]){
+      assert.equal(side.type,'box');
+      assert.equal(side.child.max_lines,1);
+      const width=eval(side.width.slice(1));
+      for(player.position of [1,11,58,59,60,61,179,180,181,199,duration-1]){
+        assert.equal(eval(side.width.slice(1)),width);
+      }
+    }
+  }
+}

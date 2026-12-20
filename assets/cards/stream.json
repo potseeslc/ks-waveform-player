@@ -478,11 +478,17 @@
         "gap": 7,
         "children": [
          {
-          "type": "text",
-          "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)",
-          "weight": "medium",
-          "color": "#FFFFFF",
-          "text": "=player.position == null ? '' : str(floor(player.position / 60)) + ':' + pad(floor(player.position % 60), 2)"
+          "type": "box",
+          "align": "center",
+          "width": "=ceil((config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)) * (2.55 + ((player.duration ?? 0) >= 600 ? 0.68 : 0) + ((player.duration ?? 0) >= 6000 ? 0.68 : 0)))",
+          "child": {
+           "type": "text",
+           "max_lines": 1,
+           "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)",
+           "weight": "medium",
+           "color": "#FFFFFF",
+           "text": "=player.position == null ? '' : str(floor(player.position / 60)) + ':' + pad(floor(player.position % 60), 2)"
+          }
          },
          {
           "type": "vector",
@@ -579,11 +585,17 @@
           ]
          },
          {
-          "type": "text",
-          "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)",
-          "weight": "medium",
-          "color": "#FFFFFF",
-          "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"
+          "type": "box",
+          "align": "center",
+          "width": "=ceil((config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)) * (3.0 + ((player.duration ?? 0) >= 600 ? 0.68 : 0) + ((player.duration ?? 0) >= 6000 ? 0.68 : 0)))",
+          "child": {
+           "type": "text",
+           "max_lines": 1,
+           "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)",
+           "weight": "medium",
+           "color": "#FFFFFF",
+           "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"
+          }
          }
         ]
        },
@@ -1217,11 +1229,17 @@
         "gap": 7,
         "children": [
          {
-          "type": "text",
-          "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)",
-          "weight": "medium",
-          "color": "#FFFFFF",
-          "text": "=player.position == null ? '' : str(floor(player.position / 60)) + ':' + pad(floor(player.position % 60), 2)"
+          "type": "box",
+          "align": "center",
+          "width": "=ceil((config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)) * (2.55 + ((player.duration ?? 0) >= 600 ? 0.68 : 0) + ((player.duration ?? 0) >= 6000 ? 0.68 : 0)))",
+          "child": {
+           "type": "text",
+           "max_lines": 1,
+           "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)",
+           "weight": "medium",
+           "color": "#FFFFFF",
+           "text": "=player.position == null ? '' : str(floor(player.position / 60)) + ':' + pad(floor(player.position % 60), 2)"
+          }
          },
          {
           "type": "vector",
@@ -1318,11 +1336,17 @@
           ]
          },
          {
-          "type": "text",
-          "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)",
-          "weight": "medium",
-          "color": "#FFFFFF",
-          "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"
+          "type": "box",
+          "align": "center",
+          "width": "=ceil((config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)) * (3.0 + ((player.duration ?? 0) >= 600 ? 0.68 : 0) + ((player.duration ?? 0) >= 6000 ? 0.68 : 0)))",
+          "child": {
+           "type": "text",
+           "max_lines": 1,
+           "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)",
+           "weight": "medium",
+           "color": "#FFFFFF",
+           "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"
+          }
          }
         ]
        },

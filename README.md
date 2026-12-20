@@ -2,7 +2,7 @@
 
 A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap anywhere on the waveform to jump to that point, or drag the white marker and release to seek. The same gesture works on the plain timeline before analysis finishes. Seeking requires a known track length and a configured Home Assistant player that supports seeking. Tap the playlist or microphone icon to replace the cover with Up next or Lyrics while the controls stay in place. Tap the same icon again or close the panel to restore the artwork.
 
-**Private beta · 0.2.0-beta.6 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
+**Private beta · 0.2.0-beta.7 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
 
 ### Echo Show 5 · compact layout
 
@@ -22,7 +22,7 @@ Private beta. The following install link is for the future public release. The p
 
 ### Start from a template
 
-For the beta.6 development build, use the **Card checks** artifact below.
+For the beta.7 development build, use the **Card checks** artifact below.
 
 1. Enable Stream Player. Keep your Kiosk speaker if it already plays the right music. Otherwise choose it under **Settings → Media Player → Player**.
 2. Choose **Start from template → Plugins → Stream Player** in the native dashboard editor. Pick small display, landscape tablet or portrait tablet.

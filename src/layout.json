@@ -38,8 +38,9 @@
           {"type": "text", "text": "=player.album ?? ''", "align": "center",
            "size": "=config.bleed ? (22 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 14 : 18)", "color": "=alpha(color('#FFFFFF'), 0.77)", "max_lines": 1},
           {"type": "row", "align": "center", "gap": 7, "children": [
-            {"type": "text", "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
-             "text": "=player.position == null ? '' : str(floor(player.position / 60)) + ':' + pad(floor(player.position % 60), 2)"},
+            {"type": "box", "align": "center", "width": "=ceil((config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)) * (2.55 + ((player.duration ?? 0) >= 600 ? 0.68 : 0) + ((player.duration ?? 0) >= 6000 ? 0.68 : 0)))",
+             "child": {"type": "text", "max_lines": 1, "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
+             "text": "=player.position == null ? '' : str(floor(player.position / 60)) + ':' + pad(floor(player.position % 60), 2)"}},
             {"type": "vector", "flex": 1, "height": "=config.bleed ? (74 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 32 : 48)", "view_box": [480,80], "fit": "fill",
              "ops": [
                {"type": "poly", "closed": true, "points": "=data.stream.points",
@@ -63,8 +64,9 @@
                   "target": {"entity_id": "=target_id"},
                   "data": {"seek_position": "=clamp(floor(player.duration * value / 1000), 0, max(0, floor(player.duration) - 1))"}}}}
              ]},
-            {"type": "text", "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
-             "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"}
+            {"type": "box", "align": "center", "width": "=ceil((config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)) * (3.0 + ((player.duration ?? 0) >= 600 ? 0.68 : 0) + ((player.duration ?? 0) >= 6000 ? 0.68 : 0)))",
+             "child": {"type": "text", "max_lines": 1, "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
+             "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"}}
           ]},
           {"type": "row", "justify": "center", "align": "center", "gap": "=config.bleed ? (24 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 4 : 16)",
            "children": [
