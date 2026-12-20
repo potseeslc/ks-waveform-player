@@ -1,6 +1,6 @@
 # KS Stream Player
 
-A native Kiosk Satellite dashboard card for tablets and Echo Show displays running Kiosk Satellite. The card pairs square cover art with an album-colored background, artist, title, album, elapsed and remaining time, transport controls and a volume slider when supported. Tap the cover to open Kiosk's Now Playing view.
+A native Kiosk Satellite dashboard card for tablets and Echo Show displays running Kiosk Satellite. The card pairs square cover art with an album-colored background, artist, title, album, elapsed and remaining time, transport, mute, and optional shuffle and repeat controls. Tap the cover to open Kiosk's Now Playing view.
 
 ## Try the private alpha
 
@@ -34,3 +34,6 @@ Place the full-bleed card on a dedicated native dashboard and select that view u
 Copy `custom_components/ks_stream_player` into Home Assistant's `config/custom_components/`, restart Core, and add **KS Stream Player** in Devices & services. The existing Music Assistant integration must be configured. No additional credentials are needed.
 
 The response-only action `ks_stream_player.get_waveform` accepts a Music Assistant media player entity ID in `entity_id`. It checks entity read permission, uses the player's active queue (including a group queue), and returns the current track's title, first artist, duration and normalized RMS bins. Missing analysis returns empty bins. It depends on Home Assistant's Music Assistant runtime client and exposes no generic command proxy. Remove the config entry to unregister the action.
+
+### Echo Show 5
+Use **Compact layout** together with **Full bleed** for a short landscape screen. This combination keeps the cover square, reduces the space between rows and leaves touch targets at least 48 logical pixels wide. Start with a single 12-column card, zero margins and 7 rows for a 788 × 394 logical display. Select the Show's Music Assistant entity for both waveform and shuffle/repeat. Keep the kiosk's local Sendspin speaker selected for playback. Use the automatic playback screen settings above to keep the normal clock when idle.
