@@ -2,7 +2,7 @@
 
 A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap anywhere on the waveform to jump to that point, or drag the white marker and release to seek. The same gesture works on the plain timeline before analysis finishes. Seeking requires a known track length and a configured Home Assistant player that supports seeking. Tap the cover or the lower-right button to dismiss the screensaver and open Kiosk’s standard Now Playing controls.
 
-**Private beta · 0.2.0-beta.4 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
+**Private beta · 0.2.0-beta.5 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
 
 ### Echo Show 5 · compact layout
 
@@ -22,7 +22,7 @@ Private beta. The following install link is for the future public release. The p
 
 ### Start from a template
 
-For the beta.4 development build, use the **Card checks** artifact below.
+For the beta.5 development build, use the **Card checks** artifact below.
 
 1. Enable Stream Player. Keep your Kiosk speaker if it already plays the right music. Otherwise choose it under **Settings → Media Player → Player**.
 2. Choose **Start from template → Plugins → Stream Player** in the native dashboard editor. Pick small display, landscape tablet or portrait tablet.
@@ -56,9 +56,9 @@ Open **Remote Admin → Plugins → KS Stream Player → Waveforms** or use the 
 ### Direct Music Assistant
 
 1. Choose **Direct Music Assistant** under **Connection**. This works without the Home Assistant waveform bridge.
-2. Enter the **Music Assistant URL** first, e.g. `https://music.example.org`. Use the server root with a trusted certificate. Redirects are refused.
-3. Enter a **Music Assistant access token** in the masked field. Use a limited account with player, queue and waveform read access. Prefer on-device entry if Remote Admin uses HTTP. The optional private IPv4 HTTP setting sends the token unencrypted between Kiosk and Music Assistant.
-4. The plugin checks player access automatically, even when idle. Play a track and check the plugin status for **waveform loaded**. If two available players share a name or names differ, enter the **Player ID** from Music Assistant.
+2. Enter the **Music Assistant URL** first. A bare address like `music.example.org:8095` uses HTTPS. Use a trusted certificate. The plugin refuses redirects and never falls back to HTTP after a failed HTTPS request.
+3. Enter a **Music Assistant access token** in the masked field. Use a limited account with player, queue and waveform read access. Prefer on-device entry if Remote Admin uses HTTP. If you choose local HTTP, enter an explicit address such as `http://192.168.1.5:8095` and enable **Allow unencrypted HTTP on the local network**. Anyone able to read that traffic can reuse the token. The switch only permits private IPv4 addresses.
+4. The plugin checks player access automatically, even when idle. Play a track and check the plugin status for **HTTPS** or **unencrypted HTTP** and **waveform loaded**. If two available players share a name or names differ, enter the **Player ID** from Music Assistant.
 
 The plugin uses the token for `players/all`, `player_queues/get_active_queue` and `audio_analysis/wave_form`. An accepted token does not guarantee that the track has analysis. Kiosk’s [plugin API](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) does not expose that last command through its built-in login. Clear the saved token before changing servers. A running plugin clears the old token when the URL changes. Switching modes hides fields without deleting credentials.
 

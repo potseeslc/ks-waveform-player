@@ -43,7 +43,16 @@ public class AnalysisTest {
         });
         http.start();
         try {
-            for(String bad:List.of("http://example.org","https://user@example.org","https://example.org/?q=1","http://127.0.0.1")){
+            for(boolean optIn:List.of(false,true)){
+                assert Analysis.endpointFor("music.example.org:8095",optIn).toString().equals("https://music.example.org:8095/api");
+                assert Analysis.endpointFor("192.168.1.5:8095/api/",optIn).getProtocol().equals("https");
+                assert Analysis.endpointFor("https://music.example.org/sub/",optIn).getPath().equals("/sub/api");
+                assert new Analysis("music.example.org","fixture",optIn).status("ready").contains("HTTPS");
+            }
+            try { new Analysis("http://192.168.1.5","fixture",false); throw new AssertionError(); }
+            catch(Analysis.HttpBlocked expected){}
+            assert new Analysis("http://192.168.1.5","fixture",true).status("ready").contains("unencrypted HTTP");
+            for(String bad:List.of("http://example.org","http://192.168.1.5.example.org","http://192.168.1.5@public.org","ftp://192.168.1.5","//example.org","https://example.org:0","https://example.org:","https://example.org/#secret","https://user@example.org","https://example.org/?q=1","http://127.0.0.1")){
                 try { new Analysis(bad,"fixture",true); throw new AssertionError(); }
                 catch(Exception expected){}
             }

@@ -8,21 +8,34 @@ import org.json.*;
 final class Analysis {
     static final class AccessDenied extends IOException {}
     static final class WrongServer extends IOException {}
+    static final class HttpBlocked extends IOException {}
     private final URL endpoint;
     private final String token;
 
     Analysis(String base, String token, boolean localHttp) throws Exception {
-        URI root=new URI(base);
+        endpoint=endpointFor(base,localHttp);
+        if(!token.matches("[!-~]+")) throw new IOException();
+        this.token=token;
+    }
+
+    // The HTTP opt-in never downgrades a bare address or a failed TLS request.
+    static URL endpointFor(String base,boolean localHttp) throws Exception {
+        String address=base.trim();
+        if(!address.contains("://")) address="https://"+address;
+        URI root=new URI(address);
         if(root.getHost()==null || root.getRawUserInfo()!=null || root.getRawQuery()!=null
                 || root.getRawFragment()!=null || root.getPort()>65535 || root.getPort()==0
-                || !token.matches("[!-~]+")) throw new IOException();
-        endpoint = new URL(base.replaceAll("/+$","").replaceFirst("/api$","") + "/api");
-        boolean privateHttp = localHttp && "http".equals(endpoint.getProtocol())
-            && Signal.privateHost(endpoint.getHost());
-        if ((!privateHttp && !"https".equals(endpoint.getProtocol())) || endpoint.getUserInfo()!=null ||
-            endpoint.getQuery()!=null || endpoint.getRef()!=null || endpoint.getHost().isEmpty())
-            throw new IOException("Use the HTTPS Music Assistant base URL");
-        this.token=token;
+                || root.getRawAuthority().endsWith(":")) throw new IOException();
+        if("http".equalsIgnoreCase(root.getScheme())){
+            if(!localHttp || !Signal.privateHost(root.getHost())) throw new HttpBlocked();
+        } else if(!"https".equalsIgnoreCase(root.getScheme())) throw new IOException();
+        String path=root.getRawPath().replaceAll("/+$","").replaceFirst("/api$","");
+        return new URL(root.getScheme()+"://"+root.getRawAuthority()+path+"/api");
+    }
+
+    String status(String detail){
+        String channel="https".equals(endpoint.getProtocol()) ? "HTTPS" : "unencrypted HTTP";
+        return "Music Assistant connected · "+channel+" · "+detail;
     }
 
     private Object call(String command, JSONObject args) throws Exception {

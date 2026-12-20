@@ -208,8 +208,11 @@ public final class Stream implements KioskPlugin {
             final Analysis api;
             try {
                 api=new Analysis(url,token,Boolean.TRUE.equals(settings.get("localHttp")));
+            } catch(Analysis.HttpBlocked blocked){
+                host.status("HTTP blocked. Use HTTPS or explicitly allow HTTP for a private IPv4 address.",true);
+                return;
             } catch(Exception invalid){
-                host.status("Check the HTTPS server URL, local HTTP setting and token format",true);
+                host.status("Check the Music Assistant server address and token format",true);
                 return;
             }
             String override=text(settings,"playerId");
@@ -238,11 +241,11 @@ public final class Stream implements KioskPlugin {
         try {
             String player=api.resolve(name,override);
             if(title.isEmpty()){
-                report(id,"Music Assistant connected · waiting for music",false);
+                report(id,api.status("waiting for music"),false);
                 return;
             }
             if(player.isEmpty()){
-                report(id,"Connected · check speaker name or set a player ID",true);
+                report(id,api.status("check speaker name or set a player ID"),true);
                 retryWave(id,ms,attempt,()->connect(api,id,name,override,title,artist,ms,attempt+1));
                 return;
             }
@@ -305,10 +308,10 @@ public final class Stream implements KioskPlugin {
             List<Integer> points=api.fetch(player,title,artist,ms);
             if(!points.isEmpty()){
                 publish(id,"points",points);
-                report(id,"Music Assistant connected · waveform loaded",false);
+                report(id,api.status("waveform loaded"),false);
                 return;
             }
-            report(id,"Music Assistant connected · no matching waveform yet",false);
+            report(id,api.status("no matching waveform yet"),false);
         } catch(Exception failure){if(!transientError(id,failure)) return;}
         retryWave(id,ms,attempt,()->load(api,id,player,title,artist,ms,attempt+1));
     }
