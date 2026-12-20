@@ -114,6 +114,11 @@ public final class Stream implements KioskPlugin {
         String player=text(settings,"playerId").isEmpty()?localId:text(settings,"playerId");
         Object duration=current.get("durationMs");
         long ms=duration instanceof Number?((Number)duration).longValue():0;
+        String entity=text(settings,"waveformEntity");
+        if(!entity.isEmpty() && !title.isEmpty()){
+            loadHome(id,entity,title,artist,ms,0);
+            return;
+        }
         if(url.isEmpty() || token.isEmpty() || player.isEmpty() || title.isEmpty()) return;
         boolean localHttp=Boolean.TRUE.equals(settings.get("localHttp"));
         workers.execute(()->{
@@ -121,6 +126,33 @@ public final class Stream implements KioskPlugin {
                 Analysis api=new Analysis(url,token,localHttp);
                 load(api,id,player,title,artist,ms,0);
             } catch(Exception invalid){ publish(id,"status","Check HTTPS address"); }
+        });
+    }
+    private synchronized void loadHome(long id,String entity,String title,String artist,long ms,int attempt){
+        if(stopped || id!=generation) return;
+        Map<String,Object> message=new HashMap<>();
+        message.put("type","call_service");
+        message.put("domain","ks_stream_player");
+        message.put("service","get_waveform");
+        message.put("service_data",Collections.singletonMap("entity_id",entity));
+        message.put("return_response",true);
+        host.haCall(message,(ok,data,error)->{
+            synchronized(Stream.this){
+                if(stopped || id!=generation) return;
+                Object response=ok && data instanceof Map ? ((Map<?,?>)data).get("response") : null;
+                if(response instanceof Map){
+                    Map<?,?> track=(Map<?,?>)response;
+                    List<Integer> points=Signal.match(track,title,artist,ms);
+                    if(!points.isEmpty()){
+                        publish(id,"points",points);
+                        host.status("Home Assistant waveform loaded",false);
+                        return;
+                    }
+                }
+                if(attempt<2){
+                    workers.schedule(()->loadHome(id,entity,title,artist,ms,attempt+1),attempt==0?4:30,TimeUnit.SECONDS);
+                }else host.status(ok?"No matching waveform":"Check Home Assistant waveform action",!ok);
+            }
         });
     }
     private void load(Analysis api,long id,String player,String title,String artist,long ms,int attempt){

@@ -11,9 +11,11 @@ A native Kiosk Satellite dashboard card for tablets and Echo Show displays runni
 
 ## Music Assistant waveform
 
-Kiosk controls playback. Its [plugin command list](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) omits audio_analysis/wave_form. To enable the waveform, configure the following in this plugin's settings on each device.
+Kiosk controls playback. Its [plugin command list](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) omits audio_analysis/wave_form. For the recommended connection, install the Home Assistant waveform bridge below and select the same Music Assistant entity in **Home Assistant waveform player**. This takes precedence over direct access. The plugin uses the ha capability for a single response-only action. No Music Assistant token is required on the tablet.
 
-- **Music Assistant HTTPS base URL** such as `https://music.example.org`. Use the server root with a trusted certificate, without /api. Redirects are refused. HTTP requires the private IPv4 opt-in and sends the token unencrypted. Use a dedicated read-only account.
+For optional direct access only, leave the waveform entity blank and configure the following:
+
+- **Music Assistant HTTPS base URL** such as `https://music.example.org`. Use the server root with a trusted certificate, without /api. Redirects are refused. HTTP requires the private IPv4 opt-in and sends the token unencrypted. Use the least privileged account available. Guest users cannot create lasting tokens.
 - **Music Assistant read token** in the masked secret field. Use a dedicated account or token with queue read access to the target player and permission to read audio analysis. The plugin sends this credential to the configured server. Clear the token before switching servers. Never commit it.
 - **Music Assistant player ID** for the speaker the card follows. Leave blank only for local Sendspin auto-detection. A companion tablet may need its speaker's explicit ID.
 

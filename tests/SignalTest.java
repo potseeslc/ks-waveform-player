@@ -6,6 +6,13 @@ public class SignalTest {
         assert !Signal.privateHost("192.168.1.5.example.com");
         assert !Signal.privateHost("172.32.1.5");
         assert !Signal.privateHost("10.0.0.256");
+        Map<String,Object> track=new HashMap<>();
+        track.put("title","Song"); track.put("artist","Band"); track.put("duration",180);
+        track.put("bins",Arrays.asList(0,0.8,0.4));
+        assert Signal.match(track,"Song","Band",180000).size()==12;
+        assert Signal.match(track,"Other","Band",180000).isEmpty();
+        assert Signal.match(track,"Song","Someone",180000).isEmpty();
+        assert Signal.match(track,"Song","Band",170000).isEmpty();
         double[] bins=new double[1800];
         assert Signal.envelope(bins).isEmpty();
         bins[900]=1;

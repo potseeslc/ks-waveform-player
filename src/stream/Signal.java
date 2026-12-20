@@ -12,6 +12,26 @@ final class Signal {
         return a==10 || (a==192 && b==168) || (a==172 && b>=16 && b<=31);
     }
 
+    static List<Integer> match(Map<?,?> track,String title,String artist,long ms){
+        Object raw=track.get("bins");
+        if(!(raw instanceof List) || !title.equalsIgnoreCase(String.valueOf(track.get("title"))))
+            return Collections.emptyList();
+        String first=track.get("artist") instanceof String?(String)track.get("artist"):"";
+        if(!artist.isEmpty() && !artist.toLowerCase(Locale.ROOT).contains(first.toLowerCase(Locale.ROOT)))
+            return Collections.emptyList();
+        Object duration=track.get("duration");
+        if(duration instanceof Number && ms>0 && ((Number)duration).doubleValue()>0
+            && Math.abs(((Number)duration).doubleValue()*1000-ms)>3000) return Collections.emptyList();
+        List<?> bins=(List<?>)raw;
+        if(bins.size()>1800) return Collections.emptyList();
+        double[] values=new double[bins.size()];
+        for(int i=0;i<values.length;i++){
+            if(!(bins.get(i) instanceof Number)) return Collections.emptyList();
+            values[i]=((Number)bins.get(i)).doubleValue();
+        }
+        return envelope(values);
+    }
+
     // Each point represents an equal interval of the original time axis.
     static List<Integer> envelope(double[] bins) {
         if (bins.length < 2) return Collections.emptyList();
