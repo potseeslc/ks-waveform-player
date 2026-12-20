@@ -17,6 +17,20 @@ Before promoting beta.15, record the results of the [hardware and credential mig
 
 Native queue scrolling requires Kiosk Satellite 2026.12.28. The [host release](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) is published. Test on that version before submission. The optional Home Assistant waveform bridge requires a separate installation. Keep the basic timeline available for users without the bridge. Recheck Music Assistant API compatibility before each release.
 
+## Beta.15 evidence
+
+[Build 50695133233](https://github.com/potseeslc/ks-stream-player/actions/runs/50695133233) produced the tested ZIP from `2574c00`. Its SHA-256 is `5307eab1368b32d5a19b7aa6bfc6295a3aa6759002d962c5df29245feef91edb`. The [community validator](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/1390b311456d2e96a08c08f74800203e17ea0c1d/tools/community_plugins.py) accepted the manifest and ZIP locally. The public repository check still needs a stable release.
+
+| Check | Result |
+| --- | --- |
+| Upgrade from beta.14 on Android tablet and Echo Show 5 | Both reported the expected checksum and retained plugin settings and dashboard documents. |
+| Direct Music Assistant on tablet | Captured [Look at Me](images/look-at-me.jpg) after the line changed to a waveform and [Nutshell](images/nutshell.jpg) after a track change. The shortcut appeared on the dashboard and moved during playback. |
+| Echo Show 5 | Verified the idle clock after upgrade. Retest the shortcut and playback on this build. |
+| New install with Kiosk login | Pending. Confirm waveform, lyric and queue access with no direct credentials. |
+| Portrait, rotation, canceled gestures, restart and rollback | Pending physical checks. The simulated host test covers saved coordinates and corrupt position data. |
+
+Use the same music and speaker for the direct and Kiosk login tests. Check the connection named in plugin status so a saved direct login cannot mask a native connection failure.
+
 ## Development
 
 Edit `src/layout.json` and run `python3 layout.py` to update both orientations. Use Python 3, JDK 21 and Android SDK with platform and build tools. Check out [the SDK](https://github.com/jxlarrea/kiosk-satellite-plugins/tree/d084a5a013e8b636f05da0dec7ee5a90fa87952e) alongside the project. Run `python3 build.py ../kiosk-satellite-plugins`. See [Card checks](../.github/workflows/check.yml) for the exact test and build steps.

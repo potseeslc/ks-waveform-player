@@ -1,12 +1,40 @@
 # KS Stream Player
 
-I built this so I could see what was playing and pick the next song without getting my phone out. Stream Player puts the album cover, waveform and playback controls on a Kiosk Satellite dashboard. Open the queue or lyrics and they take the cover’s place. The controls stay put.
+**A now-playing screen for Kiosk Satellite that lets you see the song and jump straight to the good part.**
 
-![Landscape tablet showing the cover and a pink waveform for Loss Aversion](docs/images/tablet.jpg)
+![Alice in Chains playing Don’t Follow on an Echo Show 5. The orange waveform swells near the end.](docs/images/echo-show-5.jpg)
 
-**Private beta · 0.2.0-beta.15**
+See that big swell near the end of “Don’t Follow”? That’s where the band kicks in. Tap there to hear it again, or drag back a few seconds and let it build. Your phone can stay in your pocket.
 
-This build needs [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) or later on Android 7 or newer. If you’re running an older version of Kiosk, stay on beta.9. Both photos show the previous build. Queue scrolling and waveform access through Kiosk still need testing on hardware.
+The waveform comes from **Music Assistant’s analysis of the recording**. The bright part is what you’ve heard. If the analysis is still running, you’ll see a simple progress line until the waveform arrives. You can seek on either one when the speaker supports it and the track has a known length.
+
+## Same screen, different record
+
+The player takes its colors from the album cover. Put on another record and the background and waveform change together. The buttons stay right where your fingers expect them.
+
+| **John Lennon/Plastic Ono Band** · Look at Me | **Alice in Chains** · Nutshell |
+| --- | --- |
+| ![Cream waveform over olive green at 1 minute 19 seconds](docs/images/look-at-me.jpg) | ![Coral waveform against the red of Jar of Flies](docs/images/nutshell.jpg) |
+| **Carbon Based Lifeforms** · Loss Aversion | **David Gray** · Disappearing World |
+| ![Pink waveform against the deep red of Derelicts](docs/images/tablet.jpg) | ![Ice blue waveform beside the cover of Life in Slow Motion](docs/images/disappearing-world.jpg) |
+
+## While the music plays
+
+**Someone asks what’s next.** Open *Up next* and scroll through up to 100 upcoming tracks. Tap a song to play it now. The queue takes the cover’s place, so you can still pause or skip without closing it.
+
+**You’re sure you know the words.** Tap the lyrics button to check. Timed lyrics follow the song when available. You can page through plain lyrics, too.
+
+**You need the lights.** Double-tap the album cover to get back to your dashboard. The music keeps going. With the [floating shortcut](docs/SETUP.md#floating-shortcut) enabled, a tiny copy of the cover stays on screen with a progress ring around it. Drag it out of the way once and the screen remembers the spot. Tap it to bring the player back.
+
+## What you need
+
+**Private beta · 0.2.0-beta.15** · [Beta checks and rollback](docs/BETA.md)
+
+- An Android 7+ screen running [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) or later. The Echo Show pictured above runs Kiosk Satellite on Android.
+- A speaker selected in Kiosk. For the waveform, use Music Assistant 2.10 or later with analyzed tracks. For speaker matching and extra controls, connect Home Assistant’s Music Assistant integration.
+- A few minutes to choose a layout. You can keep the card on a dashboard or [let it take over during playback](docs/SETUP.md#show-the-player-automatically) and return to your clock or photos when the music stops.
+
+The screenshots are from real devices across several beta builds. The current build uses a lyrics icon in place of the microphone shown in older shots. The tablet and small display have been tested with a direct Music Assistant login. Fresh installs using Kiosk’s own login and the portrait layout still need a full hardware test.
 
 ## Installation
 
@@ -28,17 +56,11 @@ The plugin is still private. The button below will work once a public release is
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-stream-player)
 
-## Using the player
+## Settings
 
-![Small display layout on an Echo Show 5 playing Don’t Follow](docs/images/echo-show-5.jpg)
+Leave **Connection** on **Automatic** for a fresh install. If the speaker name is ambiguous, use **Player ID** for Music Assistant or **Speaker override** for the Home Assistant entity. The [connection guide](docs/SETUP.md#choose-a-connection) covers upgrades, the direct server URL and token, clearing a saved login, and the optional bridge speaker.
 
-**Back to the dashboard.** Double-tap the cover. The music keeps playing. To bring it back while music plays, swipe right to **Quick Controls** and tap **Screensaver** (the moon icon). For one-tap access, [set up the floating cover](docs/SETUP.md#floating-shortcut). If one tap closes the player, turn on **Double tap to dismiss** under **Native Dashboard** in Kiosk’s screensaver settings.
-
-**Seek.** Tap the waveform or drag the marker and release. The brighter section shows how much you’ve heard. You can do the same on the plain line if the track has a duration and the player supports seeking.
-
-**Up next.** Swipe through up to 100 upcoming tracks. Tapping a song plays it immediately. The list refreshes every 15 seconds while it’s open.
-
-**Lyrics.** Timed lyrics follow the song. Use the arrows for plain text. Tap the panel icon again or close the panel to bring back the cover.
+**Enable waveforms** is on by default. Turn it off for a plain seek bar. **Show native dashboard screensaver during music** and **Floating Stream Player shortcut** are both optional. For a full-screen layout, choose **Full bleed**. Use **Compact layout** on shorter screens.
 
 ## If something looks wrong
 
@@ -51,7 +73,7 @@ The plugin is still private. The button below will work once a public release is
 
 ## Connections and permissions
 
-Switching Kiosk profiles closes the queue and lyrics. The card stays hidden if the new profile lacks media access. A direct login belongs to the device. Use **Kiosk Satellite** for individual Music Assistant accounts on a shared screen.
+Switching Kiosk profiles closes the queue and lyrics. The card stays hidden if the new profile lacks media access. A direct login belongs to the device. Choose **Kiosk Satellite** to use the login that Kiosk provides.
 
 On a fresh install, **Automatic** uses Kiosk’s Music Assistant login. Kiosk handles the token. The plugin requests player and queue information, track metadata, lyrics and waveform data from your Music Assistant server. Tapping a queue row sends a command to play that item.
 
