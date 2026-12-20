@@ -8,7 +8,7 @@
 4. In a current checkout of the official plugin SDK run the command below. Install the result on a clean kiosk before submitting.
 
 ```sh
-python3 tools/community_plugins.py check https://github.com/potseeslc/ks-stream-player
+python3 tools/community_plugins.py check https://github.com/potseeslc/ks-waveform-player
 ```
 
 5. From the repository owner's account, open [Submit a plugin](https://github.com/jxlarrea/kiosk-satellite-plugins/issues/new?template=submit-plugin.yml) and supply the repository URL. Mark the plugin listed in the README only after approval.
@@ -19,7 +19,7 @@ Native queue scrolling requires Kiosk Satellite 2026.12.28. The [host release](h
 
 ## Beta.15 evidence
 
-[Build 50695133233](https://github.com/potseeslc/ks-stream-player/actions/runs/50695133233) produced the tested ZIP from `2574c00`. Its SHA-256 is `5307eab1368b32d5a19b7aa6bfc6295a3aa6759002d962c5df29245feef91edb`. The [community validator](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/1390b311456d2e96a08c08f74800203e17ea0c1d/tools/community_plugins.py) accepted the manifest and ZIP locally. The public repository check still needs a stable release.
+[Build 50695133233](https://github.com/potseeslc/ks-waveform-player/actions/runs/50695133233) produced the tested ZIP from `2574c00`. Its SHA-256 is `5307eab1368b32d5a19b7aa6bfc6295a3aa6759002d962c5df29245feef91edb`. The [community validator](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/1390b311456d2e96a08c08f74800203e17ea0c1d/tools/community_plugins.py) accepted the manifest and ZIP locally. The public repository check still needs a stable release.
 
 | Check | Result |
 | --- | --- |

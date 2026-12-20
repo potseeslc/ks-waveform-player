@@ -42,7 +42,7 @@ The screenshots are from real devices across several beta builds. The current bu
 
 Upgrading from KS Stream Player? Install over the existing plugin. The plugin ID and settings are unchanged. The ZIP still uses the original name.
 
-1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml) for beta.16. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
+1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-waveform-player/actions/workflows/check.yml) for beta.16. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
 2. In Kiosk Satellite, open **Settings → Plugin Manager** and turn on **Enable Plugins**. Install `ks-stream-player-0.2.0-beta.16.zip`, review the permissions and enable the plugin. Leave `ha-waveform-bridge.zip` alone for this setup.
 3. Connect Music Assistant under **Settings → Media Player → Music Assistant**. Under **Player**, pick the speaker this screen should follow. On an Echo Show playing through its own speaker, keep local Sendspin selected.
 4. In the native dashboard editor, choose **Start from template → Plugins → KS Waveform Player**. Pick **Small display**, **Landscape tablet** or **Portrait tablet**. Apply the included skin and leave **Speaker override** blank.
@@ -56,7 +56,7 @@ Manual installs need manual updates. You can also [add the card to an existing d
 
 Community listing is pending a stable release. Use the manual ZIP instructions above during the beta. The button below is for the stable release.
 
-[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-stream-player)
+[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-waveform-player)
 
 ## Settings
 

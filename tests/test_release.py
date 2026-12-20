@@ -31,7 +31,7 @@ class ReleaseTest(unittest.TestCase):
         self.assertLessEqual(len(README.encode()), 128 * 1024)
         self.assertIn("## Installation", README)
         self.assertIn("[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)]"
-                      "(https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-stream-player)", README)
+                      "(https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-waveform-player)", README)
         self.assertIn(MANIFEST["minAppVersion"], README)
         if "-beta." in MANIFEST["version"]:
             package = f"{MANIFEST['id']}-{MANIFEST['version']}.zip"
