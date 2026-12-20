@@ -8,6 +8,7 @@ class LayoutTest(unittest.TestCase):
         self.assertEqual(render(),source)
         self.assertLess(len(source.encode()),65536)
         self.assertNotIn("/details",source)
+        self.assertEqual(json.loads(source)["tap"], {"action":"none"})
         wide,tall=json.loads(source)['child']['children']
         self.assertEqual([wide['type'],tall['type']],['row','column'])
         for layout in (wide,tall):
@@ -28,3 +29,4 @@ class LayoutTest(unittest.TestCase):
             self.assertNotIn('entity',card)
             self.assertEqual(template['slots'],{})
             self.assertTrue(card['bleed'])
+            self.assertEqual(card["tap_action"], {"action":"none"})

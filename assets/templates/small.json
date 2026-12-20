@@ -21,6 +21,7 @@
           "cards": [
             {
               "type": "plugin:ks-stream-player/stream",
+              "tap_action": {"action": "none"},
               "bleed": true,
               "grid_options": {
                 "columns": 12,

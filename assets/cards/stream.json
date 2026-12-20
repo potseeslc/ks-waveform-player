@@ -1,5 +1,8 @@
 {
  "type": "box",
+ "tap": {
+  "action": "none"
+ },
  "let": {
   "manual": "=config.entity != null && config.entity != ''",
   "candidate": "=manual ? config.entity : (player.active && player.name == data.stream.name && player.title == data.stream.title ? data.stream.speaker : null)",
