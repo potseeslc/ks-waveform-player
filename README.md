@@ -2,7 +2,7 @@
 
 A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap anywhere on the waveform to jump to that point, or drag the white marker and release to seek. The same gesture works on the plain timeline before analysis finishes. Seeking requires a known track length and a configured Home Assistant player that supports seeking. Tap the cover or the lower-right button to dismiss the screensaver and open Kiosk’s standard Now Playing controls.
 
-**Private beta · 0.2.0-beta.3 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
+**Private beta · 0.2.0-beta.4 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
 
 ### Echo Show 5 · compact layout
 
@@ -22,7 +22,7 @@ Private beta. The following install link is for the future public release. The p
 
 ### Start from a template
 
-For the beta.3 development build, use the **Card checks** artifact below.
+For the beta.4 development build, use the **Card checks** artifact below.
 
 1. Enable Stream Player. Keep your Kiosk speaker if it already plays the right music. Otherwise choose it under **Settings → Media Player → Player**.
 2. Choose **Start from template → Plugins → Stream Player** in the native dashboard editor. Pick small display, landscape tablet or portrait tablet.
@@ -51,7 +51,18 @@ Kiosk’s display scaling affects row height. If you see a strip underneath the 
 
 ## Real waveforms
 
-Choose one connection. The Home Assistant bridge reuses your login across kiosks. [Direct Music Assistant access](#permissions-and-alternative-connection) skips the bridge and requires a server URL and token per kiosk. Kiosk’s [permitted Music Assistant commands](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) currently exclude `audio_analysis/wave_form`, so the plugin cannot use Kiosk's stored token for that request.
+Open **Remote Admin → Plugins → KS Stream Player → Waveforms** or use the on-device plugin settings. To keep a plain seek bar, turn off **Enable waveforms**. This stops new waveform requests and keeps saved credentials.
+
+### Direct Music Assistant
+
+1. Choose **Direct Music Assistant** under **Connection**. This works without the Home Assistant waveform bridge.
+2. Enter the **Music Assistant URL** first, e.g. `https://music.example.org`. Use the server root with a trusted certificate. Redirects are refused.
+3. Enter a **Music Assistant access token** in the masked field. Use a limited account with player, queue and waveform read access. Prefer on-device entry if Remote Admin uses HTTP. The optional private IPv4 HTTP setting sends the token unencrypted between Kiosk and Music Assistant.
+4. The plugin checks player access automatically, even when idle. Play a track and check the plugin status for **waveform loaded**. If two available players share a name or names differ, enter the **Player ID** from Music Assistant.
+
+The plugin uses the token for `players/all`, `player_queues/get_active_queue` and `audio_analysis/wave_form`. An accepted token does not guarantee that the track has analysis. Kiosk’s [plugin API](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) does not expose that last command through its built-in login. Clear the saved token before changing servers. A running plugin clears the old token when the URL changes. Switching modes hides fields without deleting credentials.
+
+**Automatic** keeps existing setups working. A saved bridge override takes priority. Otherwise a complete URL and token select direct access, and an incomplete pair selects the bridge. An invalid direct token reports an error without silently switching connections.
 
 ## Connect the waveform through Home Assistant
 Extract the optional `ha-waveform-bridge.zip` on your computer. Copy `custom_components/ks_stream_player` into Home Assistant's `config/custom_components/`, restart Core, and add **KS Stream Player** in Devices & services. The existing Music Assistant integration must be configured. No additional credentials are needed.
@@ -60,7 +71,7 @@ The response-only action `ks_stream_player.get_waveform` accepts a Music Assista
 
 Install the bridge once per Home Assistant instance. The plugin reads the [card settings](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#read-what-the-cards-are-set-to) on startup and after edits. Multiple cards can share a speaker. When there is no single configured card speaker, automatic waveform lookup follows Kiosk’s uniquely matched Music Assistant speaker. After adding the bridge, restart the plugin to clear its ten-minute missing-service cooldown.
 
-**Upgrading** — Existing waveform overrides remain active. To follow the card automatically, open **Show advanced waveform settings** and clear **Waveform speaker override**. Leave the server and token blank. Hiding the settings preserves their values.
+Choose **Home Assistant bridge** to use this connection even when direct credentials are saved. Clear **Bridge speaker** to follow the card automatically.
 
 The waveform comes from Music Assistant’s track analysis. A plain progress line appears while analysis is missing or the track details disagree. For tracks with a known duration the player retries after 4 seconds, then every 10 seconds for five minutes and every 30 seconds thereafter while playback continues. It stops checking once a matching waveform arrives. To troubleshoot, run the following in Home Assistant’s **Developer tools → Actions**, replacing the example entity with your own.
 
@@ -84,12 +95,6 @@ Playback opens the card. Double-tap to leave until the next idle timeout. After 
 ## Permissions and alternative connection
 
 The card, skin and dashboard presets use `dashboard.card`, `dashboard.skin` and `dashboard.template`. The plugin reads display dimensions locally. Playback commands go to Kiosk or the configured Home Assistant player. The card requests matching cover images through Home Assistant. The plugin uses `host.read` for playback and artwork, `ha` for the waveform action, and `screensaver.mode` and `host.control` for automatic display. Kiosk’s [Music Assistant plugin API](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) does not currently list `audio_analysis/wave_form`.
-
-For optional direct access only, enable **Show advanced waveform settings**, leave the waveform entity blank and configure the following:
-
-- **Music Assistant base URL** such as `https://music.example.org`. Use the server root with a trusted certificate, without /api. Redirects are refused. HTTP requires the private IPv4 opt-in and sends the token unencrypted. Use the least privileged account available. Guest users cannot create lasting tokens.
-- **Music Assistant read token** in the masked secret field. Use a dedicated account or token with queue read access to the target player and permission to read audio analysis. The plugin sends this credential to the configured server. Clear the token before switching servers. Never commit it.
-- **Music Assistant player ID** for the speaker the card follows. Leave blank for the automatically matched speaker’s active queue, including groups. Without that match the fallback is local Sendspin. Set the ID explicitly when following an unmatched remote speaker.
 
 In direct mode the plugin reads `player_queues/get_active_queue`, checks the current track against Kiosk and passes the stream's provider and item ID to [Music Assistant's waveform command](https://github.com/music-assistant/frontend/blob/main/src/composables/useActiveTrackWaveform.ts). It combines adjacent RMS bins into a mirrored envelope. Missing analysis, mismatched metadata, unsupported sources and unavailable connections leave a simple progress line. The played section of the waveform follows the cover palette. Tap or drag to seek on supported players.
 

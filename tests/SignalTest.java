@@ -19,8 +19,15 @@ public class SignalTest {
         assert Signal.cardSpeaker(null).isEmpty();
         assert Signal.cardSpeaker(Map.of()).isEmpty();
         assert Signal.waveformSource(Map.of(),"media_player.office").equals("media_player.office");
-        assert Signal.waveformSource(Map.of("server","https://example.org"),"media_player.office").isEmpty();
-        assert Signal.waveformSource(Map.of("token","test"),"media_player.office").isEmpty();
+        var direct=Map.of("server","https://example.org","token","test");
+        assert Signal.direct(direct);
+        assert !Signal.direct(Map.of("server","https://example.org"));
+        assert !Signal.direct(Map.of("token","test"));
+        assert Signal.waveformSource(direct,"media_player.office").isEmpty();
+        assert Signal.waveformSource(Map.of("waveforms",false),"media_player.office").isEmpty();
+        assert Signal.direct(Map.of("connection","Direct Music Assistant","waveformEntity","media_player.den"));
+        assert !Signal.direct(Map.of("connection","Home Assistant bridge","server","x","token","y"));
+        assert !Signal.direct(Map.of("waveformEntity","media_player.den","server","x","token","y"));
         assert Signal.waveformSource(Map.of("waveformEntity","media_player.den"),"media_player.office").equals("media_player.den");
         assert Signal.retrySeconds(0,1193000)==4;
         assert Signal.retrySeconds(1,1193000)==10;

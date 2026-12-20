@@ -22,14 +22,21 @@ final class Signal {
         return speaker;
     }
 
+    static boolean direct(Map<?,?> settings){
+        if("Home Assistant bridge".equals(settings.get("connection"))) return false;
+        if("Direct Music Assistant".equals(settings.get("connection"))) return true;
+        return blank(settings.get("waveformEntity")) && !blank(settings.get("server"))
+            && !blank(settings.get("token"));
+    }
+
+    private static boolean blank(Object v){
+        return !(v instanceof String) || ((String)v).trim().isEmpty();
+    }
+
     static String waveformSource(Map<?,?> settings,String speaker){
+        if(Boolean.FALSE.equals(settings.get("waveforms")) || direct(settings)) return "";
         Object override=settings.get("waveformEntity");
-        if(override instanceof String && !((String)override).trim().isEmpty()) return ((String)override).trim();
-        for(String key:Arrays.asList("server","token")){
-            Object value=settings.get(key);
-            if(value instanceof String && !((String)value).trim().isEmpty()) return "";
-        }
-        return speaker;
+        return blank(override) ? speaker : ((String)override).trim();
     }
 
     // Analysis may finish well after playback begins. Avoid polling live radio forever.

@@ -26,6 +26,10 @@ jobs:
           javac -d "$RUNNER_TEMP" src/stream/Speaker.java src/stream/Signal.java src/stream/Layout.java tests/SignalTest.java tests/LayoutTest.java
           java -ea -cp "$RUNNER_TEMP" stream.SignalTest
           java -ea -cp "$RUNNER_TEMP" stream.LayoutTest
+          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o "$RUNNER_TEMP/json.jar"
+          echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  $RUNNER_TEMP/json.jar" | sha256sum -c -
+          javac -cp "$RUNNER_TEMP:$RUNNER_TEMP/json.jar" -d "$RUNNER_TEMP" src/stream/Analysis.java tests/AnalysisTest.java
+          java -ea -cp "$RUNNER_TEMP:$RUNNER_TEMP/json.jar" stream.AnalysisTest
           python3 build.py sdk
           zip -q dist/ha-waveform-bridge.zip $(git ls-files custom_components/ks_stream_player) LICENSE
           (cd dist && sha256sum ha-waveform-bridge.zip > ha-waveform-bridge.zip.sha256)

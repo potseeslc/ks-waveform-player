@@ -12,7 +12,7 @@ public final class Stream implements KioskPlugin {
     private final ScheduledExecutorService workers=Executors.newScheduledThreadPool(2);
     private Map<String,Object> settings, current;
     private final Map<String,Object> view=new HashMap<>();
-    private String identity="", localId="";
+    private String identity="";
     private volatile long generation;
     private boolean stopped;
     private int events, cardRead;
@@ -101,7 +101,6 @@ public final class Stream implements KioskPlugin {
         host=h;
         settings=new HashMap<>(config);
         host.subscribe("player.state");
-        host.subscribe("sendspin.player");
         host.subscribe("cards.settings");
         readSpeaker(0);
         measureDisplay();
@@ -112,11 +111,7 @@ public final class Stream implements KioskPlugin {
                 if (ok && events==initial && data instanceof Map) update((Map<?,?>)data);
             }
         });
-        host.executeCommand("getSendspinPlayer",Collections.emptyMap(),(ok,data,error)->{
-            synchronized(Stream.this){
-                if(ok && data instanceof Map && localId.isEmpty()) local((Map<?,?>)data);
-            }
-        });
+
     }
 
     private Map<String,Object> layout = Collections.emptyMap();
@@ -140,16 +135,17 @@ public final class Stream implements KioskPlugin {
         Object value=map.get(key);
         return value instanceof String ? ((String)value).trim() : "";
     }
-    private void local(Map<?,?> data){
-        String id=text(data,"maPlayerId");
-        if(!id.equals(localId)){
-            localId=id;
-            if(current!=null && text(settings,"playerId").isEmpty()) refresh();
-        }
-    }
     @Override public synchronized void configure(Map<String,Object> config){
         if(!config.equals(settings)){
+            boolean changedServer=!text(settings,"server").equals(text(config,"server"))
+                && !text(settings,"token").isEmpty()
+                && text(settings,"token").equals(text(config,"token"));
             settings=new HashMap<>(config);
+            if(changedServer){
+                settings.put("token","");
+                host.updateSettings(Collections.singletonMap("token",""));
+            }
+            bridgeRetryAt=0;
             syncScreen();
             if(current!=null) refresh();
         }
@@ -159,7 +155,6 @@ public final class Stream implements KioskPlugin {
         if(!subscription.isEmpty() && event.equals("ks.ha.subscription."+subscription)) resolved(data);
         if(event.equals("ks.cards.settings")) readSpeaker(0);
         if(event.equals("ks.player.state")) {events++; update(data);}
-        if(event.equals("ks.sendspin.player")) local(data);
     }
     private void update(Map<?,?> data){
         if(stopped) return;
@@ -196,18 +191,36 @@ public final class Stream implements KioskPlugin {
             view.put("name",name);
         }
         publish(id,"title",title);
-        if(!Boolean.TRUE.equals(current.get("active"))) return;
-        if(Boolean.TRUE.equals(current.get("artwork"))) artwork(id,0);
-        String url=text(settings,"server"), token=text(settings,"token");
-        String player=text(settings,"playerId");
-        if(player.isEmpty()){
-            // A group can own the queue while the selected endpoint remains a member.
-            boolean same=speaker.isEmpty() || speaker.equals(auto.entity);
-            player=same && !auto.queue.isEmpty() ? auto.queue : localId;
+        boolean active=Boolean.TRUE.equals(current.get("active"));
+        if(active && Boolean.TRUE.equals(current.get("artwork"))) artwork(id,0);
+        if(Boolean.FALSE.equals(settings.get("waveforms"))){
+            host.status("Waveforms off · standard timeline",false);
+            return;
         }
-        final String queue=player;
         Object duration=current.get("durationMs");
         long ms=duration instanceof Number?((Number)duration).longValue():0;
+        if(Signal.direct(settings)){
+            String url=text(settings,"server"), token=text(settings,"token");
+            if(url.isEmpty() || token.isEmpty()){
+                host.status("Enter the Music Assistant URL and access token",false);
+                return;
+            }
+            final Analysis api;
+            try {
+                api=new Analysis(url,token,Boolean.TRUE.equals(settings.get("localHttp")));
+            } catch(Exception invalid){
+                host.status("Check the HTTPS server URL, local HTTP setting and token format",true);
+                return;
+            }
+            String override=text(settings,"playerId");
+            host.status("Checking Music Assistant connection",false);
+            workers.schedule(()->connect(api,id,name,override,active?title:"",artist,ms,0),650,TimeUnit.MILLISECONDS);
+            return;
+        }
+        if(!active || title.isEmpty()){
+            host.status("Home Assistant bridge · waiting for music",false);
+            return;
+        }
         String entity=Signal.waveformSource(settings,speaker.isEmpty()?auto.entity:speaker);
         if(!entity.isEmpty() && !title.isEmpty()){
             if(System.nanoTime()<bridgeRetryAt && text(settings,"waveformEntity").isEmpty()) return;
@@ -215,14 +228,41 @@ public final class Stream implements KioskPlugin {
             loadHome(id,entity,title,artist,ms,0);
             return;
         }
-        if(url.isEmpty() || token.isEmpty() || player.isEmpty() || title.isEmpty()) return;
-        boolean localHttp=Boolean.TRUE.equals(settings.get("localHttp"));
-        workers.execute(()->{
-            try {
-                Analysis api=new Analysis(url,token,localHttp);
-                load(api,id,queue,title,artist,ms,0);
-            } catch(Exception invalid){ publish(id,"status","Check HTTPS address"); }
-        });
+        host.status("Waiting for a matching Home Assistant speaker",false);
+    }
+    private synchronized void report(long id,String message,boolean error){
+        if(!stopped && id==generation) host.status(message,error);
+    }
+    private void connect(Analysis api,long id,String name,String override,String title,String artist,long ms,int attempt){
+        if(id!=generation) return;
+        try {
+            String player=api.resolve(name,override);
+            if(title.isEmpty()){
+                report(id,"Music Assistant connected · waiting for music",false);
+                return;
+            }
+            if(player.isEmpty()){
+                report(id,"Connected · check speaker name or set a player ID",true);
+                retryWave(id,ms,attempt,()->connect(api,id,name,override,title,artist,ms,attempt+1));
+                return;
+            }
+            load(api,id,player,title,artist,ms,0);
+        } catch(Exception failure){
+            if(transientError(id,failure))
+                retryWave(id,ms,attempt,()->connect(api,id,name,override,title,artist,ms,attempt+1));
+        }
+    }
+    private boolean transientError(long id,Exception failure){
+        if(failure instanceof Analysis.AccessDenied){
+            report(id,"Music Assistant denied access · check token and permissions",true);
+            return false;
+        }
+        if(failure instanceof Analysis.WrongServer || failure instanceof org.json.JSONException){
+            report(id,"Check the Music Assistant server address",true);
+            return false;
+        }
+        report(id,"Music Assistant unavailable · check network and certificate",true);
+        return true;
     }
     private synchronized void loadHome(long id,String entity,String title,String artist,long ms,int attempt){
         if(stopped || id!=generation) return;
@@ -263,8 +303,13 @@ public final class Stream implements KioskPlugin {
         if(id!=generation) return;
         try {
             List<Integer> points=api.fetch(player,title,artist,ms);
-            if(!points.isEmpty()){publish(id,"points",points);return;}
-        } catch(Exception failure){publish(id,"status","Analysis unavailable");}
+            if(!points.isEmpty()){
+                publish(id,"points",points);
+                report(id,"Music Assistant connected · waveform loaded",false);
+                return;
+            }
+            report(id,"Music Assistant connected · no matching waveform yet",false);
+        } catch(Exception failure){if(!transientError(id,failure)) return;}
         retryWave(id,ms,attempt,()->load(api,id,player,title,artist,ms,attempt+1));
     }
     private synchronized void retryWave(long id,long ms,int attempt,Runnable task){

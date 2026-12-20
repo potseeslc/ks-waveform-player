@@ -3,7 +3,7 @@
   "apiVersion": 1,
   "id": "ks-stream-player",
   "name": "KS Stream Player",
-  "version": "0.2.0-beta.3",
+  "version": "0.2.0-beta.4",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.27",
   "description": "Artwork and touch controls for the music playing on this kiosk\u2019s selected speaker.",
@@ -26,11 +26,77 @@
       "default": false
     },
     {
-      "key": "showAdvanced",
+      "key": "waveforms",
+      "title": "Enable waveforms",
       "type": "boolean",
-      "title": "Show advanced waveform settings",
-      "description": "Saved overrides and direct connections stay active when hidden.",
-      "default": false
+      "default": true,
+      "group": "Waveforms",
+      "description": "Turn off to keep the plain seek bar."
+    },
+    {
+      "key": "connection",
+      "title": "Connection",
+      "type": "select",
+      "options": [
+        "Automatic",
+        "Direct Music Assistant",
+        "Home Assistant bridge"
+      ],
+      "default": "Automatic",
+      "group": "Waveforms",
+      "visibleWhen": {
+        "key": "waveforms",
+        "equals": true
+      },
+      "description": "Automatic uses direct access with a server and token, otherwise the Home Assistant bridge. A saved waveform speaker override keeps the bridge in use."
+    },
+    {
+      "key": "server",
+      "title": "Music Assistant URL",
+      "type": "string",
+      "default": "",
+      "group": "Waveforms",
+      "visibleWhen": {
+        "key": "connection",
+        "notEquals": "Home Assistant bridge"
+      },
+      "description": "Enter the HTTPS server root first. Changing servers clears the saved token."
+    },
+    {
+      "key": "token",
+      "title": "Music Assistant access token",
+      "type": "secret",
+      "default": "",
+      "group": "Waveforms",
+      "visibleWhen": {
+        "key": "connection",
+        "notEquals": "Home Assistant bridge"
+      },
+      "description": "Use a limited account with player, queue and analysis access. Checked automatically."
+    },
+    {
+      "key": "localHttp",
+      "type": "boolean",
+      "title": "Allow unencrypted local HTTP",
+      "default": false,
+      "group": "Waveforms",
+      "visibleWhen": {
+        "key": "connection",
+        "notEquals": "Home Assistant bridge"
+      },
+      "description": "Private IPv4 only. The token travels in plain text."
+    },
+    {
+      "key": "playerId",
+      "title": "Player ID (optional)",
+      "type": "string",
+      "default": "",
+      "group": "Waveforms",
+      "visibleWhen": {
+        "key": "connection",
+        "notEquals": "Home Assistant bridge"
+      },
+      "description": "Leave blank to match the Kiosk speaker name automatically."
     },
     {
       "key": "waveformEntity",
@@ -38,57 +104,13 @@
       "domains": [
         "media_player"
       ],
-      "title": "Waveform speaker override",
+      "title": "Bridge speaker (optional)",
       "default": "",
-      "description": "Leave blank to follow the card. A saved override takes priority.",
-      "group": "Advanced waveform settings",
+      "description": "Leave blank to follow the card. Applies only to the Home Assistant bridge.",
+      "group": "Waveforms",
       "visibleWhen": {
-        "key": "showAdvanced",
-        "equals": true
-      }
-    },
-    {
-      "key": "server",
-      "title": "Music Assistant base URL",
-      "type": "string",
-      "default": "",
-      "group": "Advanced waveform settings",
-      "visibleWhen": {
-        "key": "showAdvanced",
-        "equals": true
-      }
-    },
-    {
-      "key": "token",
-      "title": "Music Assistant read token",
-      "type": "secret",
-      "default": "",
-      "group": "Advanced waveform settings",
-      "visibleWhen": {
-        "key": "showAdvanced",
-        "equals": true
-      }
-    },
-    {
-      "key": "playerId",
-      "title": "Music Assistant player ID override",
-      "type": "string",
-      "default": "",
-      "group": "Advanced waveform settings",
-      "visibleWhen": {
-        "key": "showAdvanced",
-        "equals": true
-      }
-    },
-    {
-      "key": "localHttp",
-      "type": "boolean",
-      "title": "Allow HTTP on private IPv4 networks",
-      "default": false,
-      "group": "Advanced waveform settings",
-      "visibleWhen": {
-        "key": "showAdvanced",
-        "equals": true
+        "key": "connection",
+        "notEquals": "Direct Music Assistant"
       }
     }
   ],

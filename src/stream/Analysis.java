@@ -6,11 +6,17 @@ import java.util.*;
 import org.json.*;
 
 final class Analysis {
+    static final class AccessDenied extends IOException {}
+    static final class WrongServer extends IOException {}
     private final URL endpoint;
     private final String token;
 
     Analysis(String base, String token, boolean localHttp) throws Exception {
-        endpoint = new URL(base.replaceAll("/+$","") + "/api");
+        URI root=new URI(base);
+        if(root.getHost()==null || root.getRawUserInfo()!=null || root.getRawQuery()!=null
+                || root.getRawFragment()!=null || root.getPort()>65535 || root.getPort()==0
+                || !token.matches("[!-~]+")) throw new IOException();
+        endpoint = new URL(base.replaceAll("/+$","").replaceFirst("/api$","") + "/api");
         boolean privateHttp = localHttp && "http".equals(endpoint.getProtocol())
             && Signal.privateHost(endpoint.getHost());
         if ((!privateHttp && !"https".equals(endpoint.getProtocol())) || endpoint.getUserInfo()!=null ||
@@ -32,7 +38,10 @@ final class Analysis {
             byte[] body=new JSONObject().put("command",command).put("message_id","stream")
                 .put("args",args).toString().getBytes("UTF-8");
             try (OutputStream out=c.getOutputStream()) { out.write(body); }
-            if (c.getResponseCode()!=200) throw new IOException("Music Assistant HTTP "+c.getResponseCode());
+            int code=c.getResponseCode();
+            if(code==401 || code==403) throw new AccessDenied();
+            if(code>=300 && code<400 || code==404) throw new WrongServer();
+            if(code!=200) throw new IOException();
             ByteArrayOutputStream bytes=new ByteArrayOutputStream();
             try (InputStream in=c.getInputStream()) {
                 byte[] block=new byte[8192];
@@ -46,6 +55,28 @@ final class Analysis {
                 return ((JSONObject)value).get("result");
             return value;
         } finally { c.disconnect(); }
+    }
+
+    // Only use the display name when exactly one available player matches.
+    String resolve(String name,String override) throws Exception {
+        Object data=call("players/all",new JSONObject().put("return_unavailable",false));
+        if(!(data instanceof JSONArray)) throw new WrongServer();
+        JSONArray players=(JSONArray)data;
+        String found="";
+        for(int i=0;i<players.length();i++){
+            JSONObject p=players.getJSONObject(i);
+            if(!p.optBoolean("available",true)) continue;
+            String id=p.optString("player_id","");
+            if(id.isEmpty()) continue;
+            if(!override.isEmpty()){
+                if(id.equals(override)) return id;
+                continue;
+            }
+            if(name.isEmpty() || !name.equals(p.optString("display_name",p.optString("name")))) continue;
+            if(!found.isEmpty() && !id.equals(found)) return "";
+            found=id;
+        }
+        return found;
     }
 
     List<Integer> fetch(String player, String title, String artist, long durationMs) throws Exception {
