@@ -19,8 +19,9 @@ jobs:
       - run: |
           python3 -m unittest discover -s tests
           node tests/seek.js
-          javac -d "$RUNNER_TEMP" src/stream/Signal.java tests/SignalTest.java
+          javac -d "$RUNNER_TEMP" src/stream/Signal.java src/stream/Layout.java tests/SignalTest.java tests/LayoutTest.java
           java -ea -cp "$RUNNER_TEMP" stream.SignalTest
+          java -ea -cp "$RUNNER_TEMP" stream.LayoutTest
           python3 build.py sdk
       - uses: actions/upload-artifact@v4
         with:

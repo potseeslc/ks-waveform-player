@@ -1,0 +1,43 @@
+{
+  "icon": "mdi:music-box",
+  "slots": {
+    "speaker": {
+      "domain": "media_player",
+      "prefer": [
+        "playing"
+      ]
+    }
+  },
+  "screen": [
+    788,
+    394
+  ],
+  "views": [
+    {
+      "path": "main",
+      "title": "Stream Player",
+      "max_columns": 1,
+      "margins": {
+        "top": 0,
+        "bottom": 0,
+        "left": 0,
+        "right": 0
+      },
+      "sections": [
+        {
+          "cards": [
+            {
+              "type": "plugin:ks-stream-player/stream",
+              "entity": "@speaker.0",
+              "bleed": true,
+              "grid_options": {
+                "columns": 12,
+                "rows": 8
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,98 @@
+{
+  "type": "box", "radius": "=config.bleed ? 0 : 20", "padding": "=config.compact ? 10 : 20",
+  "fill": {"gradient": {"begin": "top-left", "end": "bottom-right", "colors": [
+    "=data.stream.palette.edge ?? '#1B191B'",
+    "=data.stream.palette.mid ?? mix(color('#161315'), color(config.accent), 0.26)",
+    "=data.stream.palette.end ?? '#241D21'"
+  ]}},
+  "child": {
+    "type": "row", "align": "center", "gap": "=config.bleed ? (34 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 14 : 30)",
+    "children": [
+      {
+        "type": "stack", "flex": 10, "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
+        "tap": {"action": "player", "command": "now_playing"},
+        "children": [
+          {"type": "box", "align": "center",
+           "child": {"type": "icon", "icon": "mdi:music", "size": 60, "color": "#FFFFFF"}},
+          {"type": "image", "src": "=entity.attributes.entity_picture", "visible": "=entity.attributes.entity_picture != null && player.title != null && entity.attributes.media_title == player.title && (player.album == null || entity.attributes.media_album_name == null || entity.attributes.media_album_name == player.album)",
+           "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)", "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
+           "fit": "contain", "radius": "=config.bleed ? (28 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : 10", "align": "center"},
+          {"type": "image", "src": "=player.artwork", "visible": "=player.artwork != null",
+           "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)", "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
+           "fit": "contain", "radius": "=config.bleed ? (28 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : 10", "align": "center"}
+        ]
+      },
+      {
+        "type": "column", "flex": 11, "align": "stretch", "justify": "center", "gap": "=config.bleed ? (14 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 3 : 8)",
+        "children": [
+          {"type": "text", "text": "=player.title ?? (player.active ? 'Streaming' : 'Nothing playing')",
+           "align": "center", "size": "=config.bleed ? (36 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 17 : 22)", "weight": "bold", "color": "#FFFFFF", "max_lines": 1},
+          {"type": "text", "text": "=player.artist ?? player.name ?? 'Music'", "align": "center",
+           "size": "=config.bleed ? (23 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 15 : 20)", "color": "#FFFFFF", "max_lines": 1},
+          {"type": "text", "text": "=player.album ?? ''", "align": "center",
+           "size": "=config.bleed ? (22 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 14 : 18)", "color": "=alpha(color('#FFFFFF'), 0.77)", "max_lines": 1},
+          {"type": "row", "align": "center", "gap": 7, "children": [
+            {"type": "text", "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
+             "text": "=player.position == null ? '' : str(floor(player.position / 60)) + ':' + pad(floor(player.position % 60), 2)"},
+            {"type": "vector", "flex": 1, "height": "=config.bleed ? (74 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 32 : 48)", "view_box": [480,80], "fit": "fill",
+             "ops": [
+               {"type": "poly", "closed": true, "points": "=data.stream.points",
+                "visible": "=player.active && data.stream.title == player.title && data.stream.points != null",
+                "fill": "#FFFFFF", "opacity": 0.18},
+               {"type": "line", "x1": 0, "x2": 480, "y1": 40, "y2": 40, "width": 3, "stroke": "#FFFFFF", "opacity": 0.38},
+               {"type": "poly", "closed": true, "points": "=data.stream.points",
+                "visible": "=player.active && data.stream.title == player.title && data.stream.points != null",
+                "fill": {"gradient": {"x1": 0, "x2": 480, "y1": 40, "y2": 40,
+                  "colors": ["=data.stream.palette.accent ?? config.accent", "=data.stream.palette.accent ?? config.accent",
+                             "=alpha(color('#FFFFFF'), 0)", "=alpha(color('#FFFFFF'), 0)"],
+                  "stops": "=[0, (input.scrub != null ? input.scrub / 1000 : (player.progress ?? 0)), (input.scrub != null ? input.scrub / 1000 : (player.progress ?? 0)), 1]"}}, "opacity": 0.9},
+               {"type": "line", "x1": 0, "x2": "=480 * (input.scrub != null ? input.scrub / 1000 : (player.progress ?? 0))", "y1": 40, "y2": 40, "width": 4,
+                "stroke": "=data.stream.palette.accent ?? config.accent"},
+               {"type": "circle", "visible": "=input.scrub != null",
+                "cx": "=clamp(480 * (input.scrub ?? 0) / 1000, 9, 471)", "cy": 40, "r": 9, "fill": "#FFFFFF"},
+               {"type": "hit", "name": "scrub", "x": 0, "y": 0, "w": 480, "h": 80,
+                "visible": "=player.active && (player.duration ?? 0) > 0 && config.entity != null && (entity.attributes.supported_features ?? 0) % 4 >= 2",
+                "drag": {"axis": "x", "min": 0, "max": 1000, "step": 1,
+                 "on_change": {"action": "perform-action", "perform_action": "media_player.media_seek",
+                  "target": {"entity_id": "=config.entity"},
+                  "data": {"seek_position": "=clamp(floor(player.duration * value / 1000), 0, max(0, floor(player.duration) - 1))"}}}}
+             ]},
+            {"type": "text", "size": "=config.bleed ? (19 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
+             "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"}
+          ]},
+          {"type": "row", "justify": "center", "align": "center", "gap": "=config.bleed ? (24 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : (config.compact ? 4 : 16)",
+           "children": [
+             {"type": "box", "width": 48, "height": 48, "align": "center",
+              "tap": {"action": "player", "command": "previous"},
+              "child": {"type": "icon", "icon": "mdi:skip-previous", "color": "#FFFFFF", "size": 31}},
+             {"type": "box", "width": "=config.bleed ? max(52, (64 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1))) : (config.compact ? 52 : 68)", "height": "=config.bleed ? max(52, (64 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1))) : (config.compact ? 52 : 68)",
+              "radius": 50, "align": "center", "fill": "#FFFFFF",
+              "border": "=alpha(color('#FFFFFF'), 0.32)", "border_width": 1,
+              "tap": {"action": "player", "command": "play_pause"},
+              "child": {"type": "icon", "icon": "=player.playing ? 'mdi:pause' : 'mdi:play'", "color": "#17171C", "size": 32}},
+             {"type": "box", "width": 48, "height": 48, "align": "center",
+              "tap": {"action": "player", "command": "next"},
+              "child": {"type": "icon", "icon": "mdi:skip-next", "color": "#FFFFFF", "size": 31}}
+           ]},
+          {"type": "row", "justify": "center", "align": "center", "gap": "=config.bleed ? max(0, min(((data.layout.panel ?? 510) - 196) / 3, (32 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)))) : 6", "children": [
+            {"type": "box", "width": 48, "height": 48, "align": "center",
+             "tap": {"action": "player", "command": "mute"},
+             "child": {"type": "icon", "icon": "=player.muted ? 'mdi:volume-off' : 'mdi:volume-high'", "size": 26, "color": "#FFFFFF"}},
+            {"type": "box", "visible": "=entity.attributes.shuffle != null", "width": 48, "height": 48, "align": "center",
+             "radius": 24, "fill": "=entity.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
+             "tap": {"action": "perform-action", "perform_action": "media_player.shuffle_set", "target": {"entity_id": "=config.entity"}, "data": {"shuffle": "=!entity.attributes.shuffle"}},
+             "child": {"type": "icon", "icon": "mdi:shuffle", "size": 26, "color": "#FFFFFF"}},
+            {"type": "box", "visible": "=entity.attributes.repeat != null", "width": 48, "height": 48, "align": "center",
+             "radius": 24, "fill": "=entity.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
+             "tap": {"action": "perform-action", "perform_action": "media_player.repeat_set", "target": {"entity_id": "=config.entity"},
+                     "data": {"repeat": "=entity.attributes.repeat == 'off' ? 'all' : (entity.attributes.repeat == 'all' ? 'one' : 'off')"}},
+             "child": {"type": "icon", "icon": "=entity.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'", "size": 26, "color": "#FFFFFF"}},
+            {"type": "box", "width": 48, "height": 48, "align": "center",
+             "tap": {"action": "player", "command": "now_playing"},
+             "child": {"type": "icon", "icon": "mdi:music-box-outline", "size": 26, "color": "#FFFFFF"}}
+          ]}
+        ]
+      }
+    ]
+  }
+}

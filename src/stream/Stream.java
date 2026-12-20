@@ -51,6 +51,8 @@ public final class Stream implements KioskPlugin {
         settings=new HashMap<>(config);
         host.subscribe("player.state");
         host.subscribe("sendspin.player");
+        measureDisplay();
+        workers.scheduleWithFixedDelay(this::measureDisplay, 10, 10, TimeUnit.SECONDS);
         int initial=events;
         host.executeCommand("getNowPlaying",Collections.emptyMap(),(ok,data,error)->{
             synchronized(Stream.this){
@@ -60,6 +62,23 @@ public final class Stream implements KioskPlugin {
         host.executeCommand("getSendspinPlayer",Collections.emptyMap(),(ok,data,error)->{
             synchronized(Stream.this){
                 if(ok && data instanceof Map && localId.isEmpty()) local((Map<?,?>)data);
+            }
+        });
+    }
+
+    private Map<String,Object> layout = Collections.emptyMap();
+    private synchronized void measureDisplay(){
+        if(stopped) return;
+        host.executeCommand("getDeviceInfo",Collections.emptyMap(),(ok,info,error)->{
+            synchronized(Stream.this){
+                if(stopped || !ok || !(info instanceof Map)) return;
+                Map<String,Object> next=Layout.measure((Map<?,?>)info);
+                if(!next.isEmpty() && !next.equals(layout)){
+                    try {
+                        host.publishCardData("layout",next);
+                        layout=next;
+                    } catch(IllegalStateException busy) { /* retry on the next size check */ }
+                }
             }
         });
     }
@@ -211,7 +230,8 @@ public final class Stream implements KioskPlugin {
                     palette.put("accent",colors[3]);
                     publish(id,"palette",palette);
                 }catch(RuntimeException failure){
-                    if(attempt<2 && id==generation) workers.schedule(()->artwork(id,attempt+1),2,TimeUnit.SECONDS);
+                    if(attempt<6 && id==generation) workers.schedule(()->artwork(id,attempt+1),
+                        Math.min(30, 2L << attempt),TimeUnit.SECONDS);
                 }
             });
         });
