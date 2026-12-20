@@ -35,9 +35,16 @@
              "ops": [
                {"type": "poly", "closed": true, "points": "=data.stream.points",
                 "visible": "=player.active && data.stream.title == player.title && data.stream.points != null",
-                "fill": "#FFFFFF", "opacity": 0.33},
-               {"type": "line", "x1": 0, "x2": 480, "y1": 40, "y2": 40, "width": 4, "stroke": "#FFFFFF", "opacity": 0.34},
-               {"type": "line", "x1": 0, "x2": "=480 * (player.progress ?? 0)", "y1": 40, "y2": 40, "width": 5, "stroke": "#FFFFFF"}
+                "fill": "#FFFFFF", "opacity": 0.18},
+               {"type": "line", "x1": 0, "x2": 480, "y1": 40, "y2": 40, "width": 3, "stroke": "#FFFFFF", "opacity": 0.38},
+               {"type": "group", "clip": {"x": 0, "y": 0, "w": "=480 * (player.progress ?? 0)", "h": 80},
+                "ops": [
+                  {"type": "poly", "closed": true, "points": "=data.stream.points",
+                   "visible": "=player.active && data.stream.title == player.title && data.stream.points != null",
+                   "fill": "=data.stream.palette.accent ?? config.accent", "opacity": 0.86},
+                  {"type": "line", "x1": 0, "x2": 480, "y1": 40, "y2": 40, "width": 4,
+                   "stroke": "=data.stream.palette.accent ?? config.accent"}
+                ]}
              ]},
             {"type": "text", "size": "=config.bleed ? (config.compact ? 15 : 19) : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
              "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"}

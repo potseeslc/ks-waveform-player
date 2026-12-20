@@ -188,6 +188,7 @@ public final class Stream implements KioskPlugin {
                     String[] colors=Signal.palette(pixels);
                     Map<String,Object> palette=new HashMap<>();
                     palette.put("edge",colors[0]); palette.put("mid",colors[1]); palette.put("end",colors[2]);
+                    palette.put("accent",colors[3]);
                     publish(id,"palette",palette);
                 }catch(RuntimeException failure){
                     if(attempt<2 && id==generation) workers.schedule(()->artwork(id,attempt+1),2,TimeUnit.SECONDS);

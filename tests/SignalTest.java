@@ -13,6 +13,9 @@ public class SignalTest {
         assert Signal.match(track,"Other","Band",180000).isEmpty();
         assert Signal.match(track,"Song","Someone",180000).isEmpty();
         assert Signal.match(track,"Song","Band",170000).isEmpty();
+        assert Signal.palette(new int[]{0xffff5500})[3].equals("#FF8447");
+        assert Signal.palette(new int[]{0xff0000ff})[3].equals("#4747FF");
+        assert Signal.palette(new int[0])[3].equals("#BEB9E1");
         double[] bins=new double[1800];
         assert Signal.envelope(bins).isEmpty();
         bins[900]=1;

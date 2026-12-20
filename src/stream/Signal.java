@@ -73,16 +73,20 @@ final class Signal {
             votes[bucket] += 1 + (hi-lo)*0.05;
             if (votes[bucket] >= votes[winner]) { winner=bucket; color=p; }
         }
-        if (votes[winner]==0) return new String[]{"#191A21","#383745","#211F2A"};
+        if (votes[winner]==0) return new String[]{"#191A21","#383745","#211F2A","#BEB9E1"};
         int r=(color>>16)&255, g=(color>>8)&255, b=color&255;
         double max = Math.max(r, Math.max(g,b));
         double scale = Math.min(1.6, Math.min(164/max, 92/(.299*r+.587*g+.114*b)));
-        String[] result = new String[3];
+        String[] result = new String[4];
         int i=0;
         for (double weight : new double[]{.33,1,.53}) {
             double k=weight*scale;
             result[i++]=String.format(Locale.ROOT,"#%02X%02X%02X",12+(int)(r*k),10+(int)(g*k),12+(int)(b*k));
         }
+        // Keep the cover hue but give the played region enough contrast on dark backgrounds.
+        double lift = 184 / max;
+        result[3]=String.format(Locale.ROOT,"#%02X%02X%02X",
+            71+(int)Math.round(r*lift),71+(int)Math.round(g*lift),71+(int)Math.round(b*lift));
         return result;
     }
 }
