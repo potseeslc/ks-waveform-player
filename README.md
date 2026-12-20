@@ -1,16 +1,16 @@
 # <img src="assets/icon.png" width="52" height="52" align="middle" alt=""> KS Waveform Player
 
-**A now-playing screen for Kiosk Satellite that lets you see the song and jump straight to the good part.**
+**The album cover gives the player its colors. The recording gives it its shape.**
+
+KS Waveform Player brings the artwork and sound of each record together on your Kiosk Satellite display. It uses Music Assistant’s audio analysis to draw the waveform of the entire song, then lights it up as you listen.
 
 ![Alice in Chains playing Don’t Follow on an Echo Show 5. The orange waveform swells near the end.](docs/images/echo-show-5.jpg)
 
-See that big swell near the end of “Don’t Follow”? That’s where the band kicks in. Tap there to hear it again, or drag back a few seconds and let it build. Your phone can stay in your pocket.
-
-The waveform comes from **Music Assistant’s analysis of the recording**. The bright part is what you’ve heard. If the analysis is still running, you’ll see a simple progress line until the waveform arrives. You can seek on either one when the speaker supports it and the track has a known length.
+Look at the last minute of “Don’t Follow” by Alice in Chains. You can see the change coming while the acoustic guitar is still playing. That thin amber line opens up into a wall of sound, then falls away again at the end.
 
 ## Same screen, different record
 
-The player takes its colors from the album cover. Put on another record and the background and waveform change together. The buttons stay right where your fingers expect them.
+The pale yellow light in the trees on “Look at Me” carries over into the waveform. Put on “Nutshell” and the whole screen picks up the red of *Jar of Flies*. The colors come straight from the artwork, so there’s no theme to pick or palette to adjust.
 
 | **John Lennon/Plastic Ono Band** · Look at Me | **Alice in Chains** · Nutshell |
 | --- | --- |
@@ -18,13 +18,13 @@ The player takes its colors from the album cover. Put on another record and the 
 | **Carbon Based Lifeforms** · Loss Aversion | **David Gray** · Disappearing World |
 | ![Pink waveform against the deep red of Derelicts](docs/images/tablet.jpg) | ![Ice blue waveform beside the cover of Life in Slow Motion](docs/images/disappearing-world.jpg) |
 
-## While the music plays
+## While you listen
 
-**Someone asks what’s next.** Open *Up next* and scroll through up to 100 upcoming tracks. Tap a song to play it now. The queue takes the cover’s place, so you can still pause or skip without closing it.
+The waveform doubles as the seek bar. Tap a peak or drag your finger to a quieter passage. If Music Assistant is still analyzing the track, a plain timeline appears until the waveform is ready. Both support seeking on players that allow it when the track length is known.
 
-**You’re sure you know the words.** Tap the lyrics button to check. Timed lyrics follow the song when available. You can page through plain lyrics, too.
+Open **Up next** or **Lyrics** and the panel takes the cover’s place. The album colors, waveform and playback controls stay in view. Scroll through up to 100 upcoming songs and tap one to play it, or follow along with timed lyrics when available.
 
-**You need the lights.** Double-tap the album cover to get back to your dashboard. The music keeps going. With the [floating shortcut](docs/SETUP.md#floating-shortcut) enabled, a tiny copy of the cover stays on screen with a progress ring around it. Drag it out of the way once and the screen remembers the spot. Tap it to bring the player back.
+Double-tap the cover to return to your dashboard. With the [floating shortcut](docs/SETUP.md#floating-shortcut) enabled, the album stays with you as a small circle with a progress ring. Drag it wherever you like. Tap it to bring the full player back.
 
 ## What you need
 
