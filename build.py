@@ -1,25 +1,17 @@
-"""Build a deterministic, data-only Kiosk Satellite package."""
-import hashlib
+"""Build and check the package against a local Kiosk Satellite SDK checkout."""
 import json
 from pathlib import Path
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+import subprocess
+import sys
 
 root = Path(__file__).resolve().parent
-manifest = "kiosk-satellite-plugin.json"
-spec = json.loads((root / manifest).read_bytes())
-assert spec["capabilities"] == ["dashboard.card"] and "entryClass" not in spec
-out = root / "dist"
-out.mkdir(exist_ok=True)
-package = out / f"{spec['id']}-{spec['version']}.zip"
-files = [manifest, "LICENSE"]
-for card in spec["dashboard"]["cards"]:
-    name = "assets/" + card["template"]
-    content = (root / name).read_bytes()
-    assert len(content) <= 65536 and json.loads(content)["type"] == "box"
-    files.append(name)
-with ZipFile(package, "w") as z:
-    for name in files:
-        z.writestr(ZipInfo(name), (root / name).read_bytes(), compress_type=ZIP_DEFLATED)
-digest = hashlib.sha256(package.read_bytes()).hexdigest()
-package.with_suffix(".zip.sha256").write_text(f"{digest}  {package.name}\n")
-print(package.name, digest)
+tools = Path(sys.argv[1] if len(sys.argv) > 1 else "sdk").resolve() / "tools"
+sys.path.insert(0, str(tools))
+from community_plugins import validate_manifest, validate_package
+
+spec = json.loads((root / "kiosk-satellite-plugin.json").read_bytes())
+validate_manifest(spec)
+subprocess.run([sys.executable, str(tools / "build.py"), str(root)], check=True)
+archive = root / "dist" / f"{spec['id']}-{spec['version']}.zip"
+validate_package(archive.read_bytes(), spec)
+print("Package validated")

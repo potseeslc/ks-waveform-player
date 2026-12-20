@@ -1,0 +1,28 @@
+name: Card checks
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  package:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: jxlarrea/kiosk-satellite-plugins
+          ref: 1e72929e13a0d6ba0d0d63f4109077f374ed6939
+          path: sdk
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: |
+          javac -d "$RUNNER_TEMP" src/stream/Signal.java tests/SignalTest.java
+          java -ea -cp "$RUNNER_TEMP" stream.SignalTest
+          python3 build.py sdk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ks-stream-player
+          path: |
+            dist/*.zip
+            dist/*.sha256

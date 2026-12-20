@@ -3,26 +3,65 @@
   "apiVersion": 1,
   "id": "ks-stream-player",
   "name": "KS Stream Player",
-  "version": "0.1.0-alpha.1",
+  "version": "0.2.0-alpha.1",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.8",
   "description": "Artwork and touch controls for the music playing on this kiosk’s selected speaker.",
   "author": "KS Stream Player contributors",
   "license": "All rights reserved",
-  "capabilities": ["dashboard.card"],
-  "settings": [],
+  "capabilities": [
+    "dashboard.card",
+    "host.read"
+  ],
+  "settings": [
+    {
+      "key": "server",
+      "title": "Music Assistant HTTPS base URL",
+      "type": "string",
+      "default": ""
+    },
+    {
+      "key": "token",
+      "title": "Music Assistant read token",
+      "type": "secret",
+      "default": ""
+    },
+    {
+      "key": "playerId",
+      "title": "Music Assistant player ID (blank for local Sendspin)",
+      "type": "string",
+      "default": ""
+    }
+  ],
   "dashboard": {
-    "cards": [{
-      "key": "stream",
-      "name": "Stream Player",
-      "group": "controls",
-      "icon": "mdi:music-box",
-      "template": "cards/stream.json",
-      "size": {"columns": 12, "rows": 4},
-      "settings": [
-        {"key": "compact", "type": "switch", "name": "Compact layout", "default": false},
-        {"key": "accent", "type": "color", "name": "Accent", "default": "#FFBB87"}
-      ]
-    }]
-  }
+    "cards": [
+      {
+        "key": "stream",
+        "name": "Stream Player",
+        "group": "controls",
+        "icon": "mdi:music-box",
+        "template": "cards/stream.json",
+        "size": {
+          "columns": 12,
+          "rows": 6
+        },
+        "settings": [
+          {
+            "key": "compact",
+            "type": "switch",
+            "name": "Compact layout",
+            "default": false
+          },
+          {
+            "key": "accent",
+            "type": "color",
+            "name": "Fallback color",
+            "default": "#FFBB87"
+          }
+        ]
+      }
+    ]
+  },
+  "entryClass": "stream.Stream",
+  "commands": []
 }
