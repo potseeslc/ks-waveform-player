@@ -3,6 +3,7 @@
   "apiVersion": 1,
   "id": "ks-stream-player",
   "name": "KS Stream Player",
+  "icon": "icon.png",
   "version": "0.2.0-beta.10",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.28",

@@ -1,20 +1,22 @@
-# KS Stream Player 0.2.0-beta.1
+# KS Stream Player 0.2.0-beta.10
 
-Private test release for Kiosk Satellite. Existing alpha users can install over the current plugin. This build packages the alpha.17 player without changing playback behavior.
+Private release candidate for testing. The minimum version is Kiosk Satellite 2026.12.28 because earlier builds ignore scrolling on clipped groups. [Native scrolling](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#touch) and [native waveform access](https://github.com/jxlarrea/kiosk-satellite/issues/2038#issuecomment-7893441258) both need a hardware check.
 
-## Install
+## Install on one test screen
 
-1. Download `ks-stream-player-0.2.0-beta.1.zip` and its .sha256 file. On macOS run `shasum -a 256 -c ks-stream-player-0.2.0-beta.1.zip.sha256` in the download directory.
-2. In Kiosk Satellite open Plugin Manager, install the verified ZIP and enable it. Choose the speaker under Media Player.
-3. For a new dashboard, choose Start from template → Plugins → Stream Player. Pick the small, landscape or portrait preset, confirm the speaker and apply the full-bleed skin. Existing dashboards can stay as they are.
-4. For real waveform peaks, follow the [optional waveform setup](https://github.com/potseeslc/ks-stream-player#connect-the-waveform-through-home-assistant). The separate bridge ZIP runs on Home Assistant. A plain seek line works without it for seekable tracks.
+1. Confirm the published Kiosk version and Music Assistant 2.10 or newer. Save the current plugin ZIP and a private dashboard/settings backup. Keep credentials out of screenshots and bug reports.
+2. Use a successful Card checks artifact for the intended commit. Verify the inner ZIP with `shasum -a 256 -c ks-stream-player-0.2.0-beta.10.zip.sha256`. Install only the player ZIP in Plugin Manager. Review the new Music Assistant permission.
+3. Choose Kiosk Satellite under Connection, confirm Kiosk’s Music Assistant login and speaker, then start music. Existing dashboards can stay in place. On a new installation use Start from template → Plugins → Stream Player.
+4. Confirm the status says Kiosk Music Assistant. Do not remove old credentials until the upgrade and rollback paths have been checked.
 
-## What to test
+## Hardware checks before publication
 
-- Try portrait, landscape and rotation. Check for clipped titles or buttons, extra scroll space and cover distortion. Adjust grid rows if needed.
-- Change albums quickly and try a track with no embedded art. The cover and background should follow the track.
-- Tap and drag the timeline. Try an internet station without a duration. It should have no seek action.
-- Try each transport control on a solo speaker and a group. Open Now Playing from the cover and lower-right button while the screensaver is active.
-- Report Kiosk version, display dimensions and density, preset, player type, expected result and actual behavior. Remove access tokens and private server addresses from reports.
+- Test compact, landscape and portrait templates on clean installs. Rotate and check artwork, readable labels and controls. Check ordinary and remastered tracks, a missing cover, rapid skips and a radio stream.
+- Swipe a long queue. Stop a fling with a tap and confirm the music keeps playing. Tap a stationary row beyond the fourth item and confirm the exact track plays. Try a short queue, an unavailable entry, a queue transfer and a refresh while scrolled.
+- Check timed lyrics, plain lyrics and unavailable lyrics. Check seeking and stable waveform edges through a minute change. Verify the screensaver returns after pausing.
+- Check missing login, permission denial and reconnect. Confirm no fallback to saved direct credentials in explicit Kiosk mode.
+- Repeat on the second screen only after the first passes. Record app/server versions and test outcomes.
 
-To leave the beta, disable Stream Player and re-enable your usual Now Playing preferences. The Home Assistant helper is optional and can be removed separately.
+## Rollback
+
+Select the previous connection mode to troubleshoot authentication. For display regressions, reinstall the saved beta.9 ZIP and restore the dashboard backup if needed. To leave the beta, disable Stream Player and restore stock Now Playing preferences.
