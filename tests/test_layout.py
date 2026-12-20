@@ -18,6 +18,11 @@ class LayoutTest(unittest.TestCase):
             self.assertEqual(proxy["fit"],"cover")
             self.assertEqual(proxy['src'],'=source.attributes.entity_picture')
             self.assertIn('media_title == player.title',proxy['visible'])
+            self.assertIn('player.artwork == null',proxy['visible'])
+            self.assertIn('media_artist == player.artist',proxy['visible'])
+            controls=layout['children'][1]['children'][-1]
+            self.assertEqual(controls['gap'],0)
+            self.assertEqual([b['flex'] for b in controls['children']],[1]*5)
             self.assertEqual(native['src'],'=player.artwork')
             self.assertEqual(proxy['height'],native['width'])
 
@@ -29,4 +34,6 @@ class LayoutTest(unittest.TestCase):
             self.assertNotIn('entity',card)
             self.assertEqual(template['slots'],{})
             self.assertTrue(card['bleed'])
+            if tile['template'].endswith('small.json'):
+                self.assertTrue(card['compact'])
             self.assertEqual(card["tap_action"], {"action":"none"})

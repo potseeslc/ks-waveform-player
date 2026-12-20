@@ -121,6 +121,7 @@ public final class Stream implements KioskPlugin {
     @Override public synchronized void start(PluginHost h, Map<String,Object> config) {
         host=h;
         settings=new HashMap<>(config);
+        cleanSettings();
         host.subscribe("player.state");
         host.subscribe("cards.settings");
         readSpeaker(0);
@@ -154,6 +155,21 @@ public final class Stream implements KioskPlugin {
         Object value=map.get(key);
         return value instanceof String ? ((String)value).trim() : "";
     }
+    private void cleanSettings(){
+        Map<String,Object> changes=Signal.cleanup(settings);
+        if(!changes.isEmpty()){
+            settings.putAll(changes);
+            host.updateSettings(changes);
+        }
+    }
+    private String connectionLabel(){
+        if(Signal.nativeMusic(settings))
+            return text(settings,"token").isEmpty()?"Kiosk Music Assistant":"Kiosk Music Assistant · unused direct token saved";
+        if(!Signal.direct(settings)) return "Home Assistant bridge";
+        if(text(settings,"server").regionMatches(true,0,"http://",0,7))
+            return Signal.allowHttp(settings)?"Direct · unencrypted HTTP":"Direct · HTTP blocked";
+        return "Direct · HTTPS";
+    }
     @Override public synchronized void configure(Map<String,Object> config){
         if(!config.equals(settings)){
             boolean changedServer=!text(settings,"server").equals(text(config,"server"))
@@ -164,6 +180,7 @@ public final class Stream implements KioskPlugin {
                 settings.put("token","");
                 host.updateSettings(Collections.singletonMap("token",""));
             }
+            cleanSettings();
             bridgeRetryAt=0;
             syncScreen();
             if(current!=null) refresh();
@@ -198,7 +215,7 @@ public final class Stream implements KioskPlugin {
         enqueue("stream",view);
     }
     private Analysis nativeApi(){
-        return new Analysis(new KioskMusic((command,args,reply)->host.maCall(command,args,reply::done)));
+        return new Analysis(new KioskMusic((command,args,reply)->host.maCall(command,args,reply::done)),connectionLabel());
     }
     private void refresh(){
         if(stopped) return;
@@ -217,7 +234,7 @@ public final class Stream implements KioskPlugin {
         if(!mode.isEmpty()) openPanel(active?mode:"",0,false);
         if(active && Boolean.TRUE.equals(current.get("artwork"))) artwork(id,0);
         if(Boolean.FALSE.equals(settings.get("waveforms"))){
-            host.status("Waveforms off · standard timeline",false);
+            host.status(connectionLabel()+" · waveforms off",false);
             return;
         }
         Object duration=current.get("durationMs");
@@ -225,7 +242,8 @@ public final class Stream implements KioskPlugin {
         if(Signal.nativeMusic(settings)){
             String override=text(settings,"playerId");
             Analysis api=nativeApi();
-            if(!active){report(id,"Kiosk Music Assistant · waiting for music",false);return;}
+            report(id,connectionLabel()+(active?" · checking track":" · waiting for music"),false);
+            if(!active) return;
             workers.schedule(()->connect(api,id,name,override,title,artist,ms,0),650,TimeUnit.MILLISECONDS);
             return;
         }
@@ -237,16 +255,16 @@ public final class Stream implements KioskPlugin {
             }
             final Analysis api;
             try {
-                api=new Analysis(url,token,Boolean.TRUE.equals(settings.get("localHttp")));
+                api=new Analysis(url,token,Signal.allowHttp(settings));
             } catch(Analysis.HttpBlocked blocked){
-                host.status("HTTP blocked. Use HTTPS or explicitly allow HTTP for a private IPv4 address.",true);
+                host.status("HTTP blocked. Choose Kiosk Satellite or explicitly select Direct Music Assistant and allow local HTTP.",true);
                 return;
             } catch(Exception invalid){
                 host.status("Check the Music Assistant server address and token format",true);
                 return;
             }
             String override=text(settings,"playerId");
-            host.status("Checking Music Assistant connection",false);
+            host.status(connectionLabel()+" · checking connection",false);
             workers.schedule(()->connect(api,id,name,override,active?title:"",artist,ms,0),650,TimeUnit.MILLISECONDS);
             return;
         }
@@ -443,7 +461,7 @@ public final class Stream implements KioskPlugin {
         String title=text(current,"title"), artist=text(current,"artist");
         Object duration=current.get("durationMs");
         long ms=duration instanceof Number?((Number)duration).longValue():0;
-        boolean local=Boolean.TRUE.equals(settings.get("localHttp"));
+        boolean local=Signal.allowHttp(settings);
         workers.execute(()->{
             if(seq!=request || stopped) return;
             try {
@@ -463,7 +481,8 @@ public final class Stream implements KioskPlugin {
                 synchronized(Stream.this){
                     if(seq!=request || stopped) return;
                     shown=null;
-                    message.put("note",failure instanceof KioskMusic.Failure ? ((KioskMusic.Failure)failure).hint() :
+                    message.put("note",failure instanceof Analysis.HttpBlocked ? "HTTP blocked. Check Connection in settings." :
+                        failure instanceof KioskMusic.Failure ? ((KioskMusic.Failure)failure).hint() :
                         failure instanceof Analysis.AccessDenied ?
                         "Check Music Assistant permissions" : "Couldn’t load "+next+". Tap to retry.");
                     panelData(seq,message);

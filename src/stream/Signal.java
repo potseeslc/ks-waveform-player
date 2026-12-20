@@ -22,6 +22,25 @@ final class Signal {
         return speaker;
     }
 
+    // A stored HTTP opt-in is effective only when its settings are visible.
+    static boolean allowHttp(Map<?,?> settings){
+        return "Direct Music Assistant".equals(settings.get("connection"))
+                && Boolean.TRUE.equals(settings.get("localHttp"));
+    }
+
+    static Map<String,Object> cleanup(Map<?,?> settings){
+        Map<String,Object> changes=new HashMap<>();
+        if(Boolean.TRUE.equals(settings.get("forgetDirect"))){
+            changes.put("forgetDirect",false);
+            if("Kiosk Satellite".equals(settings.get("connection"))){
+                changes.put("server","");
+                changes.put("token","");
+                changes.put("localHttp",false);
+            }
+        }
+        return changes;
+    }
+
     static boolean nativeMusic(Map<?,?> settings){
         Object mode=settings.get("connection");
         return "Kiosk Satellite".equals(mode) ||

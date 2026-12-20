@@ -59,7 +59,7 @@
        {
         "type": "image",
         "src": "=source.attributes.entity_picture",
-        "visible": "=data.panel.mode != 'lyrics' && data.panel.mode != 'queue' && (source.attributes.entity_picture != null && player.title != null && source.attributes.media_title == player.title && (player.album == null || source.attributes.media_album_name == null || source.attributes.media_album_name == player.album))",
+        "visible": "=data.panel.mode != 'lyrics' && data.panel.mode != 'queue' && (player.artwork == null && source.attributes.entity_picture != null && (player.artist == null || source.attributes.media_artist == null || source.attributes.media_artist == player.artist) && player.title != null && source.attributes.media_title == player.title && (player.album == null || source.attributes.media_album_name == null || source.attributes.media_album_name == player.album))",
         "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
         "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
         "fit": "cover",
@@ -172,7 +172,7 @@
           {
            "type": "vector",
            "flex": 1,
-           "visible": "=data.panel.rows != null",
+           "visible": "=len(data.panel.rows ?? []) > 0",
            "let": {
             "rh": "=clamp(side * 0.202, 52, 92)"
            },
@@ -208,7 +208,7 @@
                  "x": 29,
                  "y": "=(index + 0.32) * rh",
                  "baseline": "middle",
-                 "text": "=item.title",
+                 "text": "=len(item.title) > max(3, floor((box.w - 35) / (rh * 0.27 * 0.64))) ? slice(item.title, 0, max(3, floor((box.w - 35) / (rh * 0.27 * 0.64))) - 1) + '\u2026' : item.title",
                  "size": "=rh * 0.27",
                  "fill": "#FFFFFF"
                 },
@@ -217,7 +217,7 @@
                  "x": 29,
                  "y": "=(index + 0.68) * rh",
                  "baseline": "middle",
-                 "text": "=item.artist",
+                 "text": "=len(item.artist) > max(3, floor((box.w - 35) / (rh * 0.225 * 0.64))) ? slice(item.artist, 0, max(3, floor((box.w - 35) / (rh * 0.225 * 0.64))) - 1) + '\u2026' : item.artist",
                  "size": "=rh * 0.225",
                  "fill": "=alpha(color('#FFFFFF'), 0.7)"
                 },
@@ -523,108 +523,136 @@
         "type": "row",
         "justify": "center",
         "align": "center",
-        "gap": "=config.bleed ? max(0, min(((data.layout.panel ?? 510) - 244) / 4, (32 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)))) : 6",
+        "gap": 0,
         "children": [
          {
           "type": "box",
-          "width": 48,
-          "height": 48,
+          "flex": 1,
           "align": "center",
-          "tap": {
-           "action": "player",
-           "command": "mute"
-          },
+          "visible": "=true",
           "child": {
-           "type": "icon",
-           "icon": "=player.muted ? 'mdi:volume-off' : 'mdi:volume-high'",
-           "size": 26,
-           "color": "#FFFFFF"
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "tap": {
+            "action": "player",
+            "command": "mute"
+           },
+           "child": {
+            "type": "icon",
+            "icon": "=player.muted ? 'mdi:volume-off' : 'mdi:volume-high'",
+            "size": 26,
+            "color": "#FFFFFF"
+           }
           }
          },
          {
           "type": "box",
+          "flex": 1,
+          "align": "center",
           "visible": "=source.attributes.shuffle != null",
-          "width": 48,
-          "height": 48,
-          "align": "center",
-          "radius": 24,
-          "fill": "=source.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
-          "tap": {
-           "action": "perform-action",
-           "perform_action": "media_player.shuffle_set",
-           "target": {
-            "entity_id": "=target_id"
-           },
-           "data": {
-            "shuffle": "=!source.attributes.shuffle"
-           }
-          },
           "child": {
-           "type": "icon",
-           "icon": "mdi:shuffle",
-           "size": 26,
-           "color": "#FFFFFF"
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "radius": 24,
+           "fill": "=source.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
+           "tap": {
+            "action": "perform-action",
+            "perform_action": "media_player.shuffle_set",
+            "target": {
+             "entity_id": "=target_id"
+            },
+            "data": {
+             "shuffle": "=!source.attributes.shuffle"
+            }
+           },
+           "child": {
+            "type": "icon",
+            "icon": "mdi:shuffle",
+            "size": 26,
+            "color": "#FFFFFF"
+           }
           }
          },
          {
           "type": "box",
+          "flex": 1,
+          "align": "center",
           "visible": "=source.attributes.repeat != null",
-          "width": 48,
-          "height": 48,
-          "align": "center",
-          "radius": 24,
-          "fill": "=source.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
-          "tap": {
-           "action": "perform-action",
-           "perform_action": "media_player.repeat_set",
-           "target": {
-            "entity_id": "=target_id"
+          "child": {
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "radius": 24,
+           "fill": "=source.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
+           "tap": {
+            "action": "perform-action",
+            "perform_action": "media_player.repeat_set",
+            "target": {
+             "entity_id": "=target_id"
+            },
+            "data": {
+             "repeat": "=source.attributes.repeat == 'off' ? 'all' : (source.attributes.repeat == 'all' ? 'one' : 'off')"
+            }
            },
-           "data": {
-            "repeat": "=source.attributes.repeat == 'off' ? 'all' : (source.attributes.repeat == 'all' ? 'one' : 'off')"
+           "child": {
+            "type": "icon",
+            "icon": "=source.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'",
+            "size": 26,
+            "color": "#FFFFFF"
            }
-          },
-          "child": {
-           "type": "icon",
-           "icon": "=source.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'",
-           "size": 26,
-           "color": "#FFFFFF"
           }
          },
          {
           "type": "box",
-          "width": 48,
-          "height": 48,
+          "flex": 1,
           "align": "center",
-          "radius": 24,
-          "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'queue' ? 0.24 : 0)",
-          "tap": {
-           "action": "navigate",
-           "navigation_path": "ks://plugin/ks-stream-player/queue"
-          },
+          "visible": "=true",
           "child": {
-           "type": "icon",
-           "icon": "mdi:playlist-music",
-           "size": 26,
-           "color": "#FFFFFF"
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "radius": 24,
+           "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'queue' ? 0.24 : 0)",
+           "tap": {
+            "action": "navigate",
+            "navigation_path": "ks://plugin/ks-stream-player/queue"
+           },
+           "child": {
+            "type": "icon",
+            "icon": "mdi:playlist-music",
+            "size": 26,
+            "color": "#FFFFFF"
+           }
           }
          },
          {
           "type": "box",
-          "width": 48,
-          "height": 48,
+          "flex": 1,
           "align": "center",
-          "radius": 24,
-          "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'lyrics' ? 0.24 : 0)",
-          "tap": {
-           "action": "navigate",
-           "navigation_path": "ks://plugin/ks-stream-player/lyrics"
-          },
+          "visible": "=true",
           "child": {
-           "type": "icon",
-           "icon": "mdi:message-text-outline",
-           "size": 26,
-           "color": "#FFFFFF"
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "radius": 24,
+           "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'lyrics' ? 0.24 : 0)",
+           "tap": {
+            "action": "navigate",
+            "navigation_path": "ks://plugin/ks-stream-player/lyrics"
+           },
+           "child": {
+            "type": "icon",
+            "icon": "mdi:message-text-outline",
+            "size": 26,
+            "color": "#FFFFFF"
+           }
           }
          }
         ]
@@ -667,7 +695,7 @@
        {
         "type": "image",
         "src": "=source.attributes.entity_picture",
-        "visible": "=data.panel.mode != 'lyrics' && data.panel.mode != 'queue' && (source.attributes.entity_picture != null && player.title != null && source.attributes.media_title == player.title && (player.album == null || source.attributes.media_album_name == null || source.attributes.media_album_name == player.album))",
+        "visible": "=data.panel.mode != 'lyrics' && data.panel.mode != 'queue' && (player.artwork == null && source.attributes.entity_picture != null && (player.artist == null || source.attributes.media_artist == null || source.attributes.media_artist == player.artist) && player.title != null && source.attributes.media_title == player.title && (player.album == null || source.attributes.media_album_name == null || source.attributes.media_album_name == player.album))",
         "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
         "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
         "fit": "cover",
@@ -780,7 +808,7 @@
           {
            "type": "vector",
            "flex": 1,
-           "visible": "=data.panel.rows != null",
+           "visible": "=len(data.panel.rows ?? []) > 0",
            "let": {
             "rh": "=clamp(side * 0.202, 52, 92)"
            },
@@ -816,7 +844,7 @@
                  "x": 29,
                  "y": "=(index + 0.32) * rh",
                  "baseline": "middle",
-                 "text": "=item.title",
+                 "text": "=len(item.title) > max(3, floor((box.w - 35) / (rh * 0.27 * 0.64))) ? slice(item.title, 0, max(3, floor((box.w - 35) / (rh * 0.27 * 0.64))) - 1) + '\u2026' : item.title",
                  "size": "=rh * 0.27",
                  "fill": "#FFFFFF"
                 },
@@ -825,7 +853,7 @@
                  "x": 29,
                  "y": "=(index + 0.68) * rh",
                  "baseline": "middle",
-                 "text": "=item.artist",
+                 "text": "=len(item.artist) > max(3, floor((box.w - 35) / (rh * 0.225 * 0.64))) ? slice(item.artist, 0, max(3, floor((box.w - 35) / (rh * 0.225 * 0.64))) - 1) + '\u2026' : item.artist",
                  "size": "=rh * 0.225",
                  "fill": "=alpha(color('#FFFFFF'), 0.7)"
                 },
@@ -1131,108 +1159,136 @@
         "type": "row",
         "justify": "center",
         "align": "center",
-        "gap": "=config.bleed ? max(0, min(((data.layout.panel ?? 510) - 244) / 4, (32 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)))) : 6",
+        "gap": 0,
         "children": [
          {
           "type": "box",
-          "width": 48,
-          "height": 48,
+          "flex": 1,
           "align": "center",
-          "tap": {
-           "action": "player",
-           "command": "mute"
-          },
+          "visible": "=true",
           "child": {
-           "type": "icon",
-           "icon": "=player.muted ? 'mdi:volume-off' : 'mdi:volume-high'",
-           "size": 26,
-           "color": "#FFFFFF"
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "tap": {
+            "action": "player",
+            "command": "mute"
+           },
+           "child": {
+            "type": "icon",
+            "icon": "=player.muted ? 'mdi:volume-off' : 'mdi:volume-high'",
+            "size": 26,
+            "color": "#FFFFFF"
+           }
           }
          },
          {
           "type": "box",
+          "flex": 1,
+          "align": "center",
           "visible": "=source.attributes.shuffle != null",
-          "width": 48,
-          "height": 48,
-          "align": "center",
-          "radius": 24,
-          "fill": "=source.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
-          "tap": {
-           "action": "perform-action",
-           "perform_action": "media_player.shuffle_set",
-           "target": {
-            "entity_id": "=target_id"
-           },
-           "data": {
-            "shuffle": "=!source.attributes.shuffle"
-           }
-          },
           "child": {
-           "type": "icon",
-           "icon": "mdi:shuffle",
-           "size": 26,
-           "color": "#FFFFFF"
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "radius": 24,
+           "fill": "=source.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
+           "tap": {
+            "action": "perform-action",
+            "perform_action": "media_player.shuffle_set",
+            "target": {
+             "entity_id": "=target_id"
+            },
+            "data": {
+             "shuffle": "=!source.attributes.shuffle"
+            }
+           },
+           "child": {
+            "type": "icon",
+            "icon": "mdi:shuffle",
+            "size": 26,
+            "color": "#FFFFFF"
+           }
           }
          },
          {
           "type": "box",
+          "flex": 1,
+          "align": "center",
           "visible": "=source.attributes.repeat != null",
-          "width": 48,
-          "height": 48,
-          "align": "center",
-          "radius": 24,
-          "fill": "=source.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
-          "tap": {
-           "action": "perform-action",
-           "perform_action": "media_player.repeat_set",
-           "target": {
-            "entity_id": "=target_id"
+          "child": {
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "radius": 24,
+           "fill": "=source.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
+           "tap": {
+            "action": "perform-action",
+            "perform_action": "media_player.repeat_set",
+            "target": {
+             "entity_id": "=target_id"
+            },
+            "data": {
+             "repeat": "=source.attributes.repeat == 'off' ? 'all' : (source.attributes.repeat == 'all' ? 'one' : 'off')"
+            }
            },
-           "data": {
-            "repeat": "=source.attributes.repeat == 'off' ? 'all' : (source.attributes.repeat == 'all' ? 'one' : 'off')"
+           "child": {
+            "type": "icon",
+            "icon": "=source.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'",
+            "size": 26,
+            "color": "#FFFFFF"
            }
-          },
-          "child": {
-           "type": "icon",
-           "icon": "=source.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'",
-           "size": 26,
-           "color": "#FFFFFF"
           }
          },
          {
           "type": "box",
-          "width": 48,
-          "height": 48,
+          "flex": 1,
           "align": "center",
-          "radius": 24,
-          "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'queue' ? 0.24 : 0)",
-          "tap": {
-           "action": "navigate",
-           "navigation_path": "ks://plugin/ks-stream-player/queue"
-          },
+          "visible": "=true",
           "child": {
-           "type": "icon",
-           "icon": "mdi:playlist-music",
-           "size": 26,
-           "color": "#FFFFFF"
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "radius": 24,
+           "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'queue' ? 0.24 : 0)",
+           "tap": {
+            "action": "navigate",
+            "navigation_path": "ks://plugin/ks-stream-player/queue"
+           },
+           "child": {
+            "type": "icon",
+            "icon": "mdi:playlist-music",
+            "size": 26,
+            "color": "#FFFFFF"
+           }
           }
          },
          {
           "type": "box",
-          "width": 48,
-          "height": 48,
+          "flex": 1,
           "align": "center",
-          "radius": 24,
-          "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'lyrics' ? 0.24 : 0)",
-          "tap": {
-           "action": "navigate",
-           "navigation_path": "ks://plugin/ks-stream-player/lyrics"
-          },
+          "visible": "=true",
           "child": {
-           "type": "icon",
-           "icon": "mdi:message-text-outline",
-           "size": 26,
-           "color": "#FFFFFF"
+           "type": "box",
+           "width": 48,
+           "height": 48,
+           "align": "center",
+           "radius": 24,
+           "fill": "=alpha(color('#FFFFFF'), data.panel.mode == 'lyrics' ? 0.24 : 0)",
+           "tap": {
+            "action": "navigate",
+            "navigation_path": "ks://plugin/ks-stream-player/lyrics"
+           },
+           "child": {
+            "type": "icon",
+            "icon": "mdi:message-text-outline",
+            "size": 26,
+            "color": "#FFFFFF"
+           }
           }
          }
         ]

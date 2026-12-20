@@ -24,7 +24,11 @@ def add_panel(art):
     note['max_lines']=4
     # The host owns scrolling, hit testing and fling cancellation inside the clip.
     jump=dict(action='navigate',navigation_path="='ks://plugin/ks-stream-player/choose/' + item.key")
-    queue=dict(type='vector',flex=1,visible='=data.panel.rows != null',
+    def truncate(field, ratio):
+        # Vector text has no intrinsic overflow policy. Leave room for the play glyph.
+        n=f"max(3, floor((box.w - 35) / (rh * {ratio} * 0.64)))"
+        return f"=len(item.{field}) > {n} ? slice(item.{field}, 0, {n} - 1) + '…' : item.{field}"
+    queue=dict(type='vector',flex=1,visible='=len(data.panel.rows ?? []) > 0',
         **{'let':{'rh':'=clamp(side * 0.202, 52, 92)'}},
         ops=[dict(type='group',name='upnext',clip=dict(x=0,y=0,w='=box.w',h='=box.h'),
             scroll=dict(axis='y',height='=len(data.panel.rows) * rh'),
@@ -32,9 +36,9 @@ def add_panel(art):
                 dict(type='icon',cx=12,cy='=(index + 0.5) * rh',size=19,icon='mdi:play',
                      fill="=alpha(color('#FFFFFF'), item.key == '' ? 0 : 0.65)"),
                 dict(type='text',x=29,y='=(index + 0.32) * rh',baseline='middle',
-                     text='=item.title',size='=rh * 0.27',fill='#FFFFFF'),
+                     text=truncate('title',0.27),size='=rh * 0.27',fill='#FFFFFF'),
                 dict(type='text',x=29,y='=(index + 0.68) * rh',baseline='middle',
-                     text='=item.artist',size='=rh * 0.225',fill="=alpha(color('#FFFFFF'), 0.7)"),
+                     text=truncate('artist',0.225),size='=rh * 0.225',fill="=alpha(color('#FFFFFF'), 0.7)"),
                 dict(type='hit',x=0,y='=index * rh',w='=box.w',h='=rh',tap=jump)
             ])])])
     lyrics=[]
@@ -63,6 +67,13 @@ def render():
     card = json.loads((root / "src/layout.json").read_text())
     wide = card["child"]
     add_panel(wide["children"][0])
+    # Use equal flexible slots for the five controls. Kiosk constrains the
+    # inner 48dp buttons on narrow cards instead of clipping the last one.
+    tools = wide["children"][1]["children"][-1]
+    tools["gap"] = 0
+    for i,button in enumerate(tools["children"]):
+        tools["children"][i] = dict(type="box", flex=1, align="center",
+                                    visible=button.pop("visible","=true"), child=button)
     tall = copy.deepcopy(wide)
     wide["visible"] = "=!config.bleed || data.layout.portrait != true"
     tall.update(type="column", visible="=config.bleed && data.layout.portrait == true",

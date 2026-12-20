@@ -24,7 +24,7 @@
           {"type": "image", "src": "=player.artwork", "visible": "=player.artwork != null",
            "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)", "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
            "fit": "contain", "radius": "=config.bleed ? (28 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : 10", "align": "center"},
-          {"type": "image", "src": "=source.attributes.entity_picture", "visible": "=source.attributes.entity_picture != null && player.title != null && source.attributes.media_title == player.title && (player.album == null || source.attributes.media_album_name == null || source.attributes.media_album_name == player.album)",
+          {"type": "image", "src": "=source.attributes.entity_picture", "visible": "=player.artwork == null && source.attributes.entity_picture != null && (player.artist == null || source.attributes.media_artist == null || source.attributes.media_artist == player.artist) && player.title != null && source.attributes.media_title == player.title && (player.album == null || source.attributes.media_album_name == null || source.attributes.media_album_name == player.album)",
            "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)", "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
            "fit": "cover", "radius": "=config.bleed ? (28 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : 10", "align": "center"}
         ]

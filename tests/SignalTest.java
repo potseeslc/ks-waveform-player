@@ -6,6 +6,18 @@ public class SignalTest {
         assert !Signal.credit("Bush","");
         assert Signal.credit("Bush feat. Guest","Bush");
         assert Signal.credit("Earth, Wind & Fire","Earth, Wind & Fire");
+        assert !Signal.allowHttp(Map.of("connection","Automatic","localHttp",true));
+        assert !Signal.allowHttp(Map.of("connection","Kiosk Satellite","localHttp",true));
+        assert !Signal.allowHttp(Map.of("connection","Direct Music Assistant","localHttp",false));
+        assert Signal.allowHttp(Map.of("connection","Direct Music Assistant","localHttp",true));
+        assert Signal.cleanup(Map.of("connection","Kiosk Satellite","token","saved")).isEmpty();
+        assert Signal.cleanup(Map.of("connection","Direct Music Assistant","forgetDirect",true)).size()==1;
+        var migrated=new HashMap<String,Object>(Map.of("connection","Kiosk Satellite","forgetDirect",true,
+            "token","saved","server","host","localHttp",true,"playerId","p"));
+        migrated.putAll(Signal.cleanup(migrated));
+        assert migrated.get("token").equals("") && migrated.get("server").equals("");
+        assert migrated.get("localHttp").equals(false) && migrated.get("playerId").equals("p");
+        assert Signal.cleanup(migrated).isEmpty() && Signal.nativeMusic(migrated);
         var choice=Speaker.parse(Map.of("result",List.of("media_player.den","group")));
         assert choice.entity.equals("media_player.den") && choice.queue.equals("group");
         assert Speaker.parse(Map.of("result",List.of())).entity.isEmpty();

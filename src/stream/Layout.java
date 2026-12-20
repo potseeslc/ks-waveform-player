@@ -14,9 +14,9 @@ final class Layout {
         double w = number(data,"screenWidth") / density;
         double h = number(data,"screenHeight") / density;
         if (w < 280 || h < 260) return Collections.emptyMap();
-        boolean portrait = h >= 560 && w < h * 1.12;
+        boolean portrait = h >= 450 && w < h * 1.12;
         double panel = portrait ? w - 40 : (w - 76) * 11 / 21;
-        double scale = Math.max(.64, Math.min(1.45,
+        double scale = Math.max(portrait && h<560 ? .54 : .64, Math.min(1.45,
             Math.min(panel / 510, h / (portrait ? 900 : 610))));
         // Leave space for two 48dp touch rows even at the smallest scale.
         double controls = 128 + 295 * scale;

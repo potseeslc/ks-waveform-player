@@ -23,6 +23,7 @@
               "type": "plugin:ks-stream-player/stream",
               "tap_action": {"action": "none"},
               "bleed": true,
+              "compact": true,
               "grid_options": {
                 "columns": 12,
                 "rows": 8

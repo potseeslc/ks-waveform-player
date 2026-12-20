@@ -13,13 +13,17 @@ final class Analysis {
     private final String token;
 
     private final KioskMusic kiosk;
-    Analysis(KioskMusic kiosk){
+    private final String nativeLabel;
+    Analysis(KioskMusic kiosk){this(kiosk,"Kiosk Music Assistant");}
+    Analysis(KioskMusic kiosk,String label){
+        nativeLabel=label;
         this.kiosk=kiosk;
         endpoint=null;
         token=null;
     }
 
     Analysis(String base, String token, boolean localHttp) throws Exception {
+        nativeLabel=null;
         kiosk=null;
         endpoint=endpointFor(base,localHttp);
         if(!token.matches("[!-~]+")) throw new IOException();
@@ -42,9 +46,9 @@ final class Analysis {
     }
 
     String status(String detail){
-        if(kiosk!=null) return "Kiosk Music Assistant · "+detail;
+        if(kiosk!=null) return nativeLabel+" · "+detail;
         String channel="https".equals(endpoint.getProtocol()) ? "HTTPS" : "unencrypted HTTP";
-        return "Music Assistant connected · "+channel+" · "+detail;
+        return "Direct Music Assistant · "+channel+" · "+detail;
     }
 
     Object call(String command, JSONObject args) throws Exception {

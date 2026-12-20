@@ -47,7 +47,19 @@
       ],
       "default": "Automatic",
       "group": "Waveforms",
-      "description": "Automatic uses Kiosk\u2019s Music Assistant login on new installs. Select Kiosk Satellite to ignore any saved plugin credentials or bridge override."
+      "description": "Automatic uses Kiosk on new installs. Saved bridge overrides or direct HTTPS settings remain active. HTTP requires explicit Direct mode plus opt-in. Select Kiosk Satellite to ignore saved credentials."
+    },
+    {
+      "key": "forgetDirect",
+      "type": "boolean",
+      "default": false,
+      "title": "Clear saved direct login",
+      "description": "One-time removal of the plugin URL, token and HTTP consent. Keeps Kiosk\u2019s login and speaker selection. Does not revoke the token on the server.",
+      "group": "Waveforms",
+      "visibleWhen": {
+        "key": "connection",
+        "equals": "Kiosk Satellite"
+      }
     },
     {
       "key": "server",

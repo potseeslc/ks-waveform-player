@@ -112,3 +112,21 @@ for(const layout of card.child.children) {
     assert.equal(eval(tap.tap.navigation_path.slice(1)),'ks://plugin/ks-stream-player/choose/selected');
   }
 }
+
+for(const layout of card.child.children) {
+  const art=layout.children[0].children;
+  const proxy=art[2], queue=art.at(-1).child.children[2];
+  const data={panel:{rows:[]}},len=x=>x.length,slice=(v,a,b)=>v.slice(a,b);
+  const player={title:'Same',artist:'Bush',artwork:'native'};
+  const source={attributes:{entity_picture:'proxy',media_title:'Same',media_artist:'Bush'}};
+  assert.equal(eval(proxy.visible.slice(1)),false);
+  player.artwork=null;
+  assert.equal(eval(proxy.visible.slice(1)),true);
+  source.attributes.media_artist='Kate Bush';
+  assert.equal(eval(proxy.visible.slice(1)),false);
+  assert.equal(eval(queue.visible.slice(1)),false);
+  const item={title:'Title'.repeat(9),artist:'Band'}, box={w:150},rh=52;
+  const labels=queue.ops[0].ops[0].ops;
+  assert.ok(eval(labels[1].text.slice(1)).endsWith('…'));
+  assert.equal(eval(labels[2].text.slice(1)),'Band');
+}
