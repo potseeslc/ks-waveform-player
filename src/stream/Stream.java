@@ -83,9 +83,10 @@ public final class Stream implements KioskPlugin {
         Object duration=current.get("durationMs");
         long ms=duration instanceof Number?((Number)duration).longValue():0;
         if(url.isEmpty() || token.isEmpty() || player.isEmpty() || title.isEmpty()) return;
+        boolean localHttp=Boolean.TRUE.equals(settings.get("localHttp"));
         workers.execute(()->{
             try {
-                Analysis api=new Analysis(url,token);
+                Analysis api=new Analysis(url,token,localHttp);
                 load(api,id,player,title,artist,ms,0);
             } catch(Exception invalid){ publish(id,"status","Check HTTPS address"); }
         });

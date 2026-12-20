@@ -3,6 +3,15 @@ package stream;
 import java.util.*;
 
 final class Signal {
+    static boolean privateHost(String host) {
+        String[] octets=host.split("\\.",-1);
+        if(octets.length!=4) return false;
+        for(String part:octets)
+            if(!part.matches("0|[1-9][0-9]{0,2}") || Integer.parseInt(part)>255) return false;
+        int a=Integer.parseInt(octets[0]), b=Integer.parseInt(octets[1]);
+        return a==10 || (a==192 && b==168) || (a==172 && b>=16 && b<=31);
+    }
+
     // Each point represents an equal interval of the original time axis.
     static List<Integer> envelope(double[] bins) {
         if (bins.length < 2) return Collections.emptyList();

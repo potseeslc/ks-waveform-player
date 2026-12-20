@@ -1,37 +1,37 @@
 {
-  "type": "box", "radius": 20, "padding": "=config.compact ? 10 : 20",
+  "type": "box", "radius": "=config.bleed ? 0 : 20", "padding": "=config.compact ? 10 : 20",
   "fill": {"gradient": {"begin": "top-left", "end": "bottom-right", "colors": [
     "=data.stream.palette.edge ?? '#1B191B'",
     "=data.stream.palette.mid ?? mix(color('#161315'), color(config.accent), 0.26)",
     "=data.stream.palette.end ?? '#241D21'"
   ]}},
   "child": {
-    "type": "row", "align": "center", "gap": "=config.compact ? 14 : 30",
+    "type": "row", "align": "center", "gap": "=config.bleed ? 36 : (config.compact ? 14 : 30)",
     "children": [
       {
-        "type": "stack", "flex": 10, "height": "=config.compact ? 188 : 278",
+        "type": "stack", "flex": 10, "height": "=config.bleed ? 530 : (config.compact ? 188 : 278)",
         "tap": {"action": "player", "command": "now_playing"},
         "children": [
           {"type": "box", "align": "center", "visible": "=player.artwork == null",
            "child": {"type": "icon", "icon": "mdi:music", "size": 60, "color": "#FFFFFF"}},
           {"type": "image", "src": "=player.artwork", "visible": "=player.artwork != null",
-           "width": "=config.compact ? 188 : 278", "height": "=config.compact ? 188 : 278",
+           "width": "=config.bleed ? 530 : (config.compact ? 188 : 278)", "height": "=config.bleed ? 530 : (config.compact ? 188 : 278)",
            "fit": "contain", "radius": 10, "align": "center"}
         ]
       },
       {
-        "type": "column", "flex": 11, "align": "stretch", "justify": "center", "gap": "=config.compact ? 3 : 8",
+        "type": "column", "flex": 11, "align": "stretch", "justify": "center", "gap": "=config.bleed ? 16 : (config.compact ? 3 : 8)",
         "children": [
           {"type": "text", "text": "=player.artist ?? player.name ?? 'Music'", "align": "center",
-           "size": "=config.compact ? 15 : 20", "color": "#FFFFFF", "max_lines": 1},
+           "size": "=config.bleed ? 26 : (config.compact ? 15 : 20)", "color": "#FFFFFF", "max_lines": 1},
           {"type": "text", "text": "=player.title ?? (player.active ? 'Streaming' : 'Nothing playing')",
-           "align": "center", "size": "=config.compact ? 17 : 22", "weight": "bold", "color": "#FFFFFF", "max_lines": 1},
+           "align": "center", "size": "=config.bleed ? 29 : (config.compact ? 17 : 22)", "weight": "bold", "color": "#FFFFFF", "max_lines": 1},
           {"type": "text", "text": "=player.album ?? ''", "align": "center",
-           "size": "=config.compact ? 14 : 18", "color": "=alpha(color('#FFFFFF'), 0.77)", "max_lines": 1},
+           "size": "=config.bleed ? 24 : (config.compact ? 14 : 18)", "color": "=alpha(color('#FFFFFF'), 0.77)", "max_lines": 1},
           {"type": "row", "align": "center", "gap": 7, "children": [
-            {"type": "text", "size": "=config.compact ? 11 : 14", "weight": "medium", "color": "#FFFFFF",
+            {"type": "text", "size": "=config.bleed ? 19 : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
              "text": "=player.position == null ? '' : str(floor(player.position / 60)) + ':' + pad(floor(player.position % 60), 2)"},
-            {"type": "vector", "flex": 1, "height": "=config.compact ? 32 : 48", "view_box": [480,80], "fit": "fill",
+            {"type": "vector", "flex": 1, "height": "=config.bleed ? 74 : (config.compact ? 32 : 48)", "view_box": [480,80], "fit": "fill",
              "ops": [
                {"type": "poly", "closed": true, "points": "=data.stream.points",
                 "visible": "=player.active && data.stream.title == player.title && data.stream.points != null",
@@ -39,16 +39,16 @@
                {"type": "line", "x1": 0, "x2": 480, "y1": 40, "y2": 40, "width": 4, "stroke": "#FFFFFF", "opacity": 0.34},
                {"type": "line", "x1": 0, "x2": "=480 * (player.progress ?? 0)", "y1": 40, "y2": 40, "width": 5, "stroke": "#FFFFFF"}
              ]},
-            {"type": "text", "size": "=config.compact ? 11 : 14", "weight": "medium", "color": "#FFFFFF",
+            {"type": "text", "size": "=config.bleed ? 19 : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
              "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"}
           ]},
-          {"type": "row", "justify": "center", "align": "center", "gap": "=config.compact ? 4 : 16",
+          {"type": "row", "justify": "center", "align": "center", "gap": "=config.bleed ? 32 : (config.compact ? 4 : 16)",
            "children": [
              {"type": "box", "width": 48, "height": 48, "align": "center",
               "tap": {"action": "player", "command": "previous"},
               "child": {"type": "icon", "icon": "mdi:skip-previous", "color": "#FFFFFF", "size": 31}},
-             {"type": "box", "width": "=config.compact ? 52 : 68", "height": "=config.compact ? 52 : 68",
-              "radius": 40, "align": "center", "fill": "=alpha(color('#FFFFFF'), 0.16)",
+             {"type": "box", "width": "=config.bleed ? 90 : (config.compact ? 52 : 68)", "height": "=config.bleed ? 90 : (config.compact ? 52 : 68)",
+              "radius": 50, "align": "center", "fill": "=alpha(color('#FFFFFF'), 0.16)",
               "border": "=alpha(color('#FFFFFF'), 0.32)", "border_width": 1,
               "tap": {"action": "player", "command": "play_pause"},
               "child": {"type": "icon", "icon": "=player.playing ? 'mdi:pause' : 'mdi:play'", "color": "#FFFFFF", "size": 32}},

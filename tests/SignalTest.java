@@ -2,6 +2,10 @@ package stream;
 import java.util.*;
 public class SignalTest {
     public static void main(String[] args) {
+        assert Signal.privateHost("192.168.1.5");
+        assert !Signal.privateHost("192.168.1.5.example.com");
+        assert !Signal.privateHost("172.32.1.5");
+        assert !Signal.privateHost("10.0.0.256");
         double[] bins=new double[1800];
         assert Signal.envelope(bins).isEmpty();
         bins[900]=1;

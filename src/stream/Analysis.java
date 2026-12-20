@@ -9,9 +9,11 @@ final class Analysis {
     private final URL endpoint;
     private final String token;
 
-    Analysis(String base, String token) throws Exception {
+    Analysis(String base, String token, boolean localHttp) throws Exception {
         endpoint = new URL(base.replaceAll("/+$","") + "/api");
-        if (!"https".equals(endpoint.getProtocol()) || endpoint.getUserInfo()!=null ||
+        boolean privateHttp = localHttp && "http".equals(endpoint.getProtocol())
+            && Signal.privateHost(endpoint.getHost());
+        if ((!privateHttp && !"https".equals(endpoint.getProtocol())) || endpoint.getUserInfo()!=null ||
             endpoint.getQuery()!=null || endpoint.getRef()!=null || endpoint.getHost().isEmpty())
             throw new IOException("Use the HTTPS Music Assistant base URL");
         this.token=token;

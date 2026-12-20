@@ -7,13 +7,13 @@ A native Kiosk Satellite dashboard card for tablets and Echo Show displays runni
 1. Use Kiosk Satellite 2026.12.8 or newer on Android 7 or newer. Select a player in **Settings → Media Player → Player**.
 2. Download the **ks-stream-player** artifact from a successful [Card checks build](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml). Extract the outer artifact. The inner versioned ZIP is the plugin. Check it with the included SHA-256 file.
 3. Use [Plugin Manager](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/installing-plugins.md) to install and enable the plugin. It requests dashboard.card and host.read to render the card and sample current artwork.
-4. In a native dashboard choose **Add card → Controls → Stream Player**. Try 12 columns and 6 rows first. Use **Compact layout** on a small landscape display. The color setting applies when artwork is unavailable.
+4. In a native dashboard choose **Add card → Controls → Stream Player**. Try 12 columns and 6 rows first. Use **Compact layout** on a small landscape display. For a dedicated tablet view, set margins to zero and enable Full bleed on a full-width card. The color setting applies when artwork is unavailable.
 
 ## Music Assistant waveform
 
 Kiosk controls playback. Its [plugin command list](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) omits audio_analysis/wave_form. To enable the waveform, configure the following in this plugin's settings on each device.
 
-- **Music Assistant HTTPS base URL** such as `https://music.example.org`. Use the server root with a trusted certificate, without /api. Redirects and cleartext HTTP are refused.
+- **Music Assistant HTTPS base URL** such as `https://music.example.org`. Use the server root with a trusted certificate, without /api. Redirects are refused. HTTP requires the private IPv4 opt-in and sends the token unencrypted. Use a dedicated read-only account.
 - **Music Assistant read token** in the masked secret field. Use a dedicated account or token with queue read access to the target player and permission to read audio analysis. The plugin sends this credential to the configured server. Clear the token before switching servers. Never commit it.
 - **Music Assistant player ID** for the speaker the card follows. Leave blank only for local Sendspin auto-detection. A companion tablet may need its speaker's explicit ID.
 
