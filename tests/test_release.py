@@ -18,7 +18,11 @@ class ReleaseTest(unittest.TestCase):
 
     def test_identity(self):
         self.assertEqual(MANIFEST["id"], "ks-stream-player")
-        self.assertTrue(README.startswith("# " + MANIFEST["name"] + "\n"))
+        heading = README.splitlines()[0]
+        self.assertEqual(re.sub(r"<img [^>]+> ", "", heading), "# " + MANIFEST["name"])
+        icon = "assets/" + MANIFEST["icon"]
+        self.assertIn(f'src="{icon}"', heading)
+        self.assertTrue((ROOT / icon).is_file())
         bridge = json.loads((ROOT / "custom_components/ks_stream_player/manifest.json").read_text())
         self.assertEqual(bridge["domain"], "ks_stream_player")
         self.assertEqual(bridge["name"], MANIFEST["name"])

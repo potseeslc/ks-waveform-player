@@ -1,4 +1,4 @@
-# KS Waveform Player
+# <img src="assets/icon.png" width="52" height="52" align="middle" alt=""> KS Waveform Player
 
 **A now-playing screen for Kiosk Satellite that lets you see the song and jump straight to the good part.**
 
