@@ -1,6 +1,7 @@
 package stream;
 
 import java.util.*;
+import java.util.function.BooleanSupplier;
 import java.util.regex.*;
 import org.json.*;
 
@@ -20,13 +21,17 @@ final class Panel {
         data.put("prev",page>0);
         data.put("next",false);
     }
-    void load(String name,String override,String title,String artist) throws Exception {
+    void load(String name,String override,String title,String artist,long duration,BooleanSupplier valid) throws Exception {
         player=api.resolve(name,override);
         if(player.isEmpty()){data.put("note","Check the Music Assistant player ID");return;}
+        if(!valid.getAsBoolean()) return;
         JSONObject q=active();
         JSONObject i=q.optJSONObject("current_item");
         JSONObject track=i==null?null:i.optJSONObject("media_item");
         if(i==null){data.put("note","Nothing playing");return;}
+        if(!Analysis.matchesItem(i,title,artist,duration)){
+            data.put("note","Track changed. Tap to refresh.");return;
+        }
         current=i.optString("queue_item_id","");
         queue=q.getString("queue_id");
         if("queue".equals(data.get("mode"))){
@@ -34,6 +39,7 @@ final class Panel {
             List<Map<String,String>> rows=new ArrayList<>();
             // Bound each API response and the total published card data.
             for(int offset=0;offset<ROWS;offset+=BATCH){
+                if(!valid.getAsBoolean()) return;
                 JSONArray items=(JSONArray)api.call("player_queues/items",new JSONObject()
                     .put("queue_id",queue).put("limit",BATCH).put("offset",start+offset));
                 for(int k=0;k<Math.min(BATCH,items.length());k++){
@@ -55,12 +61,33 @@ final class Panel {
             if(rows.isEmpty()) data.put("note","End of queue");
             return;
         }
-        if(track==null || !"track".equals(track.optString("media_type")) ||
-                !Analysis.matchesTitle(track,title) ||
-                (!artist.isEmpty() && !artist.toLowerCase(Locale.ROOT).contains(firstArtist(track).toLowerCase(Locale.ROOT)))){
-            data.put("note","No lyrics for this track");return;
+        if(!valid.getAsBoolean()) return;
+        JSONObject metadata=track.optJSONObject("metadata");
+        if(metadata!=null && !metadata.optString("synced_lyrics","").trim().isEmpty()){
+            lyrics(metadata.optString("lyrics",""),metadata.optString("synced_lyrics",""));
+            if(data.containsKey("lines")) return;
+            data.remove("note");
         }
-        JSONArray result=(JSONArray)api.call("metadata/get_track_lyrics",new JSONObject().put("track",track));
+        JSONObject args=new JSONObject().put("track",track);
+        if(args.toString().getBytes("UTF-8").length>30000){
+            if(metadata!=null && !metadata.optString("lyrics","").trim().isEmpty()){
+                lyrics(metadata.optString("lyrics",""),"");return;
+            }
+            JSONObject lean=new JSONObject(track.toString());
+            lean.remove("metadata");
+            JSONObject album=lean.optJSONObject("album");
+            if(album!=null) album.remove("metadata");
+            JSONArray artists=lean.optJSONArray("artists");
+            if(artists!=null) for(int n=0;n<artists.length();n++){
+                JSONObject a=artists.optJSONObject(n);
+                if(a!=null) a.remove("metadata");
+            }
+            args.put("track",lean);
+            if(args.toString().getBytes("UTF-8").length>30000){
+                data.put("note","Track details too large for lyrics");return;
+            }
+        }
+        JSONArray result=(JSONArray)api.call("metadata/get_track_lyrics",args);
         lyrics(result.isNull(0)?"":result.optString(0),result.isNull(1)?"":result.optString(1));
     }
     static String shortLabel(String s){
@@ -80,28 +107,40 @@ final class Panel {
     JSONObject active() throws Exception {
         return (JSONObject)api.call("player_queues/get_active_queue",new JSONObject().put("player_id",player));
     }
-    boolean play(int row) throws Exception {
+    boolean play(int row,BooleanSupplier valid) throws Exception {
         if(row<0 || row>=ids.size() || ids.get(row).isEmpty() || current.isEmpty()) return false;
         JSONObject q=active();
         if(!queue.equals(q.optString("queue_id")) || q.optJSONObject("current_item")==null ||
            !current.equals(q.getJSONObject("current_item").optString("queue_item_id"))) return false;
+        // The active-queue lookup can wait on the network while the user changes rooms.
+        if(!valid.getAsBoolean()) return false;
         api.call("player_queues/play_index",new JSONObject().put("queue_id",queue).put("index",ids.get(row)));
         return true;
     }
     void lyrics(String plain,String lrc){
         TreeMap<Double,String> timed=new TreeMap<>();
         List<String> lines=new ArrayList<>();
+        boolean split=false;
         String text=lrc.trim().isEmpty()?plain:lrc;
         for(String raw:text.split("\\r?\\n")){
             Matcher match=STAMP.matcher(raw);
             String line=match.replaceAll("").trim();
             if(line.isEmpty() || line.matches("\\[[A-Za-z]+:.*\\]")) continue;
+            while(line.length()>512){
+                split=true;
+                String part=Signal.limit(line,512);
+                lines.add(part);
+                line=line.substring(part.length());
+            }
             lines.add(line);
             match.reset();
             while(match.find()) timed.put(60*Double.parseDouble(match.group(1))+Double.parseDouble(match.group(2)),line);
         }
+        if(timed.isEmpty() && !lrc.trim().isEmpty() && !plain.trim().isEmpty()){
+            lyrics(plain,"");return;
+        }
         if(lines.isEmpty()){data.put("note","No lyrics for this track");return;}
-        if(!timed.isEmpty() && timed.size()<500 && text.length()<12000){
+        if(!timed.isEmpty() && timed.size()<500 && text.length()<12000 && timed.values().stream().mapToInt(String::length).sum()<24000 && !split){
             data.put("times",new ArrayList<>(timed.keySet()));
             data.put("lines",new ArrayList<>(timed.values()));
         }else{

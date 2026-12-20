@@ -10,6 +10,27 @@ import me.jxl.kiosk.plugins.*;
 public final class Stream implements KioskPlugin {
     private PluginHost host;
     private final ScheduledExecutorService workers=Executors.newScheduledThreadPool(2);
+    private final ScheduledExecutorService timers=Executors.newSingleThreadScheduledExecutor();
+    private final ScheduledExecutorService images=Executors.newSingleThreadScheduledExecutor();
+    private final CardWrites writes=new CardWrites();
+    private boolean draining;
+    private synchronized void enqueue(String key,Map<String,Object> value){
+        if(stopped) return;
+        writes.offer(key,value);
+        if(!draining){
+            draining=true;
+            timers.execute(this::flush);
+        }
+    }
+    private synchronized void flush(){
+        if(stopped || !writes.pending()){draining=false;return;}
+        try {
+            if(!writes.drainOne((key,value)->host.publishCardData(key,value)))
+                host.status("Display update skipped · check card limits",true);
+        } finally {
+            if(!stopped) timers.schedule(this::flush,CardWrites.INTERVAL_MS,TimeUnit.MILLISECONDS);
+        }
+    }
     private Map<String,Object> settings, current;
     private final Map<String,Object> view=new HashMap<>();
     private String identity="";
@@ -87,7 +108,7 @@ public final class Stream implements KioskPlugin {
             });
         }else if(holding){
             if(!enabled) releaseScreen();
-            else if(release==null) release=workers.schedule(this::releaseScreen,15,TimeUnit.SECONDS);
+            else if(release==null) release=timers.schedule(this::releaseScreen,15,TimeUnit.SECONDS);
         }
     }
     private synchronized void releaseScreen(){
@@ -104,7 +125,7 @@ public final class Stream implements KioskPlugin {
         host.subscribe("cards.settings");
         readSpeaker(0);
         measureDisplay();
-        workers.scheduleWithFixedDelay(this::measureDisplay, 10, 10, TimeUnit.SECONDS);
+        timers.scheduleWithFixedDelay(this::measureDisplay, 10, 10, TimeUnit.SECONDS);
         int initial=events;
         host.executeCommand("getNowPlaying",Collections.emptyMap(),(ok,data,error)->{
             synchronized(Stream.this){
@@ -122,10 +143,8 @@ public final class Stream implements KioskPlugin {
                 if(stopped || !ok || !(info instanceof Map)) return;
                 Map<String,Object> next=Layout.measure((Map<?,?>)info);
                 if(!next.isEmpty() && !next.equals(layout)){
-                    try {
-                        host.publishCardData("layout",next);
-                        layout=next;
-                    } catch(IllegalStateException busy) { /* retry on the next size check */ }
+                    enqueue("layout",next);
+                    layout=next;
                 }
             }
         });
@@ -176,7 +195,7 @@ public final class Stream implements KioskPlugin {
     private synchronized void publish(long id,String key,Object value){
         if(stopped || id!=generation) return;
         view.put(key,value);
-        host.publishCardData("stream",new HashMap<>(view));
+        enqueue("stream",view);
     }
     private Analysis nativeApi(){
         return new Analysis(new KioskMusic((command,args,reply)->host.maCall(command,args,reply::done)));
@@ -191,9 +210,9 @@ public final class Stream implements KioskPlugin {
         follow(Boolean.TRUE.equals(current.get("active")) ? name : "");
         if(!auto.entity.isEmpty()){
             view.put("speaker",auto.entity);
-            view.put("name",name);
+            view.put("name",Signal.limit(name,512));
         }
-        publish(id,"title",title);
+        publish(id,"title",Signal.limit(title,1024));
         boolean active=Boolean.TRUE.equals(current.get("active"));
         if(!mode.isEmpty()) openPanel(active?mode:"",0,false);
         if(active && Boolean.TRUE.equals(current.get("artwork"))) artwork(id,0);
@@ -345,41 +364,46 @@ public final class Stream implements KioskPlugin {
     private synchronized void artwork(long id,int attempt){
         if(id!=generation || stopped) return;
         host.executeCommand("getPlayerArtwork",Collections.emptyMap(),(ok,data,error)->{
-            if(id!=generation) return;
+            if(stopped || id!=generation) return;
             String encoded=ok && data instanceof Map?text((Map<?,?>)data,"data"):"";
-            workers.execute(()->{
-                if(id!=generation) return;
-                try{
-                    byte[] bytes=Base64.decode(encoded,Base64.DEFAULT);
-                    BitmapFactory.Options opt=new BitmapFactory.Options();
-                    opt.inJustDecodeBounds=true;
-                    BitmapFactory.decodeByteArray(bytes,0,bytes.length,opt);
-                    opt.inJustDecodeBounds=false;
-                    opt.inSampleSize=1;
-                    while(Math.max(opt.outWidth,opt.outHeight)/opt.inSampleSize>96) opt.inSampleSize*=2;
-                    Bitmap art=BitmapFactory.decodeByteArray(bytes,0,bytes.length,opt);
-                    if(art==null) throw new IllegalArgumentException();
-                    int w=art.getWidth(),h=art.getHeight();
-                    int[] pixels=new int[w*h];
-                    art.getPixels(pixels,0,w,0,0,w,h);
-                    art.recycle();
-                    String[] colors=Signal.palette(pixels);
-                    Map<String,Object> palette=new HashMap<>();
-                    palette.put("edge",colors[0]); palette.put("mid",colors[1]); palette.put("end",colors[2]);
-                    palette.put("accent",colors[3]);
-                    synchronized(Stream.this){
-                        if(stopped || id!=generation) return;
-                        if(!palette.equals(view.get("palette"))) publish(id,"palette",palette);
-                        // Kiosk can report a new title before its bitmap catches up.
-                        // Recheck early successes too, without polling for the rest of the song.
-                        if(attempt<2) workers.schedule(()->artwork(id,attempt+1),
-                            attempt==0 ? 4 : 12,TimeUnit.SECONDS);
+            synchronized(Stream.this){
+                if(stopped || id!=generation) return;
+                images.execute(()->{
+                    if(id!=generation) return;
+                    try{
+                        if(encoded.length()>4194304) throw new IllegalArgumentException();
+                        byte[] bytes=Base64.decode(encoded,Base64.DEFAULT);
+                        BitmapFactory.Options opt=new BitmapFactory.Options();
+                        opt.inJustDecodeBounds=true;
+                        BitmapFactory.decodeByteArray(bytes,0,bytes.length,opt);
+                        if(opt.outWidth<=0 || opt.outHeight<=0 || Math.max(opt.outWidth,opt.outHeight)>16384)
+                            throw new IllegalArgumentException();
+                        opt.inJustDecodeBounds=false;
+                        opt.inSampleSize=1;
+                        while(Math.max(opt.outWidth,opt.outHeight)/opt.inSampleSize>96) opt.inSampleSize*=2;
+                        Bitmap art=BitmapFactory.decodeByteArray(bytes,0,bytes.length,opt);
+                        if(art==null) throw new IllegalArgumentException();
+                        int w=art.getWidth(),h=art.getHeight();
+                        int[] pixels=new int[w*h];
+                        art.getPixels(pixels,0,w,0,0,w,h);
+                        art.recycle();
+                        String[] colors=Signal.palette(pixels);
+                        Map<String,Object> palette=new HashMap<>();
+                        palette.put("edge",colors[0]); palette.put("mid",colors[1]); palette.put("end",colors[2]);
+                        palette.put("accent",colors[3]);
+                        synchronized(Stream.this){
+                            if(stopped || id!=generation) return;
+                            if(!palette.equals(view.get("palette"))) publish(id,"palette",palette);
+                            // Kiosk can report a new title before its bitmap catches up.
+                            if(attempt<2 || playing) images.schedule(()->artwork(id,attempt+1),
+                                attempt==0 ? 4 : attempt==1 ? 12 : 60,TimeUnit.SECONDS);
+                        }
+                    }catch(RuntimeException failure){
+                        if(attempt<6 && id==generation) images.schedule(()->artwork(id,attempt+1),
+                            Math.min(30, 2L << attempt),TimeUnit.SECONDS);
                     }
-                }catch(RuntimeException failure){
-                    if(attempt<6 && id==generation) workers.schedule(()->artwork(id,attempt+1),
-                        Math.min(30, 2L << attempt),TimeUnit.SECONDS);
-                }
-            });
+                });
+            }
         });
     }
     private String mode="";
@@ -390,10 +414,7 @@ public final class Stream implements KioskPlugin {
 
     private void panelData(long seq,Map<String,Object> map){
         if(stopped || seq!=request) return;
-        try {host.publishCardData("panel",map);}
-        catch(IllegalStateException busy){
-            workers.schedule(()->{synchronized(Stream.this){panelData(seq,map);}},350,TimeUnit.MILLISECONDS);
-        }
+        enqueue("panel",map);
     }
     private void openPanel(String next,int number,boolean quiet){
         if(polling!=null) polling.cancel(false);
@@ -420,12 +441,14 @@ public final class Stream implements KioskPlugin {
         }
         String name=text(current,"playerName"), override=text(settings,"playerId");
         String title=text(current,"title"), artist=text(current,"artist");
+        Object duration=current.get("durationMs");
+        long ms=duration instanceof Number?((Number)duration).longValue():0;
         boolean local=Boolean.TRUE.equals(settings.get("localHttp"));
         workers.execute(()->{
             if(seq!=request || stopped) return;
             try {
                 Panel panel=new Panel(nativeMode?nativeApi():new Analysis(url,token,local),next,number);
-                panel.load(name,override,title,artist);
+                panel.load(name,override,title,artist,ms,()->seq==request && !stopped);
                 synchronized(Stream.this){
                     if(seq!=request || stopped) return;
                     if(shown==null || !shown.data.equals(panel.data)) panelData(seq,panel.data);
@@ -467,7 +490,7 @@ public final class Stream implements KioskPlugin {
             long seq=++request;
             workers.execute(()->{
                 boolean success=false;
-                try{if(request==seq && !stopped) success=panel.play(row);}
+                try{if(request==seq && !stopped) success=panel.play(row,()->request==seq && !stopped);}
                 catch(Exception ignored){}
                 synchronized(Stream.this){
                     if(stopped || request!=seq) return;
@@ -482,5 +505,5 @@ public final class Stream implements KioskPlugin {
             });
         }
     }
-    @Override public synchronized void stop(){stopped=true;generation++;request++;workers.shutdownNow();}
+    @Override public synchronized void stop(){stopped=true;generation++;request++;timers.shutdownNow();images.shutdownNow();workers.shutdownNow();}
 }

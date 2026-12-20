@@ -22,6 +22,7 @@ async def read_waveform(mass, queue_id):
     # Bound the HA response even when MA returns 1800 full-precision floats.
     return {
         "title": track["name"],
+        "version": track.get("version") or "",
         "artist": next((a["name"] for a in track.get("artists") or [] if a.get("name")), ""),
         "duration": item.get("duration") or 0,
         "bins": [round(x, 5) for x in raw],

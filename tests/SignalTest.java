@@ -2,6 +2,10 @@ package stream;
 import java.util.*;
 public class SignalTest {
     public static void main(String[] args) {
+        assert !Signal.credit("Kate Bush","Bush");
+        assert !Signal.credit("Bush","");
+        assert Signal.credit("Bush feat. Guest","Bush");
+        assert Signal.credit("Earth, Wind & Fire","Earth, Wind & Fire");
         var choice=Speaker.parse(Map.of("result",List.of("media_player.den","group")));
         assert choice.entity.equals("media_player.den") && choice.queue.equals("group");
         assert Speaker.parse(Map.of("result",List.of())).entity.isEmpty();

@@ -110,21 +110,21 @@ final class Analysis {
             || (!version.isEmpty() && (name+" ("+version+")").equalsIgnoreCase(title)));
     }
 
+    static boolean matchesItem(JSONObject item,String title,String artist,long durationMs){
+        JSONObject track=item.optJSONObject("media_item");
+        if(track==null || !"track".equals(track.optString("media_type")) || !matchesTitle(track,title)
+                || !Signal.credit(artist,Panel.firstArtist(track))) return false;
+        double duration=item.optDouble("duration",0);
+        return duration<=0 || durationMs<=0 || Math.abs(duration*1000-durationMs)<=3000;
+    }
+
     List<Integer> fetch(String player, String title, String artist, long durationMs) throws Exception {
         Object queue=call("player_queues/get_active_queue",new JSONObject().put("player_id",player));
         if (!(queue instanceof JSONObject)) return Collections.emptyList();
         JSONObject item=((JSONObject)queue).optJSONObject("current_item");
         if (item==null) return Collections.emptyList();
-        JSONObject track=item.optJSONObject("media_item"), details=item.optJSONObject("streamdetails");
-        if (track==null || details==null || !"track".equals(track.optString("media_type"))
-            || !Analysis.matchesTitle(track,title)) return Collections.emptyList();
-        JSONArray artists=track.optJSONArray("artists");
-        if (!artist.isEmpty() && artists!=null && artists.length()>0) {
-            String first=artists.getJSONObject(0).getString("name");
-            if (!artist.toLowerCase(Locale.ROOT).contains(first.toLowerCase(Locale.ROOT))) return Collections.emptyList();
-        }
-        double duration=item.optDouble("duration",0);
-        if (duration>0 && durationMs>0 && Math.abs(duration*1000-durationMs)>3000) return Collections.emptyList();
+        JSONObject details=item.optJSONObject("streamdetails");
+        if(details==null || !matchesItem(item,title,artist,durationMs)) return Collections.emptyList();
         Object raw=call("audio_analysis/wave_form",new JSONObject()
             .put("item_id",details.getString("item_id"))
             .put("provider_instance_id_or_domain",details.getString("provider")));

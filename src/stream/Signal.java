@@ -64,12 +64,31 @@ final class Signal {
         return a==10 || (a==192 && b==168) || (a==172 && b>=16 && b<=31);
     }
 
+    static String limit(String s,int n){
+        if(s.length()<=n) return s;
+        return s.substring(0,Character.isHighSurrogate(s.charAt(n-1))?n-1:n);
+    }
+    static boolean credit(String artist,String first){
+        if(artist.trim().isEmpty()) return true;
+        String name=first.trim().toLowerCase(Locale.ROOT);
+        String credits=artist.trim().toLowerCase(Locale.ROOT);
+        if(name.isEmpty()) return false;
+        if(credits.equals(name)) return true;
+        if(!credits.startsWith(name)) return false;
+        String rest=credits.substring(name.length());
+        for(String separator:new String[]{", ","; "," & "," / ","/"," feat. "," feat "," ft. "," featuring "})
+            if(rest.startsWith(separator)) return true;
+        return false;
+    }
     static List<Integer> match(Map<?,?> track,String title,String artist,long ms){
         Object raw=track.get("bins");
-        if(!(raw instanceof List) || !title.equalsIgnoreCase(String.valueOf(track.get("title"))))
+        String name=String.valueOf(track.get("title"));
+        Object version=track.get("version");
+        if(!(raw instanceof List) || !(title.equalsIgnoreCase(name) ||
+                (version instanceof String && !version.equals("") && title.equalsIgnoreCase(name+" ("+version+")"))))
             return Collections.emptyList();
         String first=track.get("artist") instanceof String?(String)track.get("artist"):"";
-        if(!artist.isEmpty() && !artist.toLowerCase(Locale.ROOT).contains(first.toLowerCase(Locale.ROOT)))
+        if(!credit(artist,first))
             return Collections.emptyList();
         Object duration=track.get("duration");
         if(duration instanceof Number && ms>0 && ((Number)duration).doubleValue()>0

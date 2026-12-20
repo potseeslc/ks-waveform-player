@@ -43,14 +43,14 @@ public class KioskMusicTest {
         String title="Song (Remastered 2012)";
         assert api.fetch("p",title,"Band",200000).size()==240*4;
         Panel queue=new Panel(api,"queue",0);
-        queue.load("Room","",title,"Band");
+        queue.load("Room","",title,"Band",0,()->true);
         assert queue.ids.size()==55 && queue.selection(List.of("stale"))==-1;
         assert queue.selection(List.of(""))==-1 && queue.selection(null)==-1;
-        assert !queue.play(2) && jumps.isEmpty();
+        assert !queue.play(2,()->true) && jumps.isEmpty();
         int selected=queue.selection(List.of(queue.keys.get(54)));
-        assert selected==54 && queue.play(selected) && jumps.size()==1;
+        assert selected==54 && queue.play(selected,()->true) && jumps.size()==1;
         Panel lyrics=new Panel(api,"lyrics",0);
-        lyrics.load("Room","",title,"Band");
+        lyrics.load("Room","",title,"Band",0,()->true);
         assert lyrics.data.get("times").equals(List.of(3.5));
         for(String code:List.of("not_allowed","not_configured","auth_invalid","timeout","22","missing")){
             Analysis legacy=new Analysis(new KioskMusic((cmd,params,cb)->{
