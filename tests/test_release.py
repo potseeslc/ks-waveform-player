@@ -10,6 +10,12 @@ MANIFEST = json.loads((ROOT / "kiosk-satellite-plugin.json").read_text())
 
 
 class ReleaseTest(unittest.TestCase):
+    def test_license(self):
+        self.assertEqual(MANIFEST["license"], "MIT")
+        license_text = (ROOT / "LICENSE").read_text()
+        self.assertTrue(license_text.startswith("MIT License"))
+        self.assertIn("Permission is hereby granted, free of charge", license_text)
+
     def test_installation(self):
         self.assertLessEqual(len(README.encode()), 128 * 1024)
         self.assertIn("## Installation", README)
@@ -22,8 +28,6 @@ class ReleaseTest(unittest.TestCase):
             self.assertIn(package + ".sha256", (ROOT / "docs/BETA.md").read_text())
         else:
             self.assertNotIn("Private beta", README)
-            self.assertNotIn("all rights reserved", MANIFEST["license"].lower())
-            self.assertNotIn("no license for redistribution", (ROOT / "LICENSE").read_text().lower())
 
     def test_local_links(self):
         for page in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:

@@ -28,7 +28,7 @@ The player takes its colors from the album cover. Put on another record and the 
 
 ## What you need
 
-**Private beta · 0.2.0-beta.15** · [Beta checks and rollback](docs/BETA.md)
+**Private beta · 0.2.0-beta.16** · [Beta checks and rollback](docs/BETA.md)
 
 - An Android 7+ screen running [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) or later. The Echo Show pictured above runs Kiosk Satellite on Android.
 - A speaker selected in Kiosk. For the waveform, use Music Assistant 2.10 or later with analyzed tracks. For speaker matching and extra controls, connect Home Assistant’s Music Assistant integration.
@@ -40,8 +40,8 @@ The screenshots are from real devices across several beta builds. The current bu
 
 ### Manual
 
-1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml) for beta.15. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
-2. In Kiosk Satellite, open **Settings → Plugin Manager** and turn on **Enable Plugins**. Install `ks-stream-player-0.2.0-beta.15.zip`, review the permissions and enable the plugin. Leave `ha-waveform-bridge.zip` alone for this setup.
+1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml) for beta.16. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
+2. In Kiosk Satellite, open **Settings → Plugin Manager** and turn on **Enable Plugins**. Install `ks-stream-player-0.2.0-beta.16.zip`, review the permissions and enable the plugin. Leave `ha-waveform-bridge.zip` alone for this setup.
 3. Connect Music Assistant under **Settings → Media Player → Music Assistant**. Under **Player**, pick the speaker this screen should follow. On an Echo Show playing through its own speaker, keep local Sendspin selected.
 4. In the native dashboard editor, choose **Start from template → Plugins → Stream Player**. Pick **Small display**, **Landscape tablet** or **Portrait tablet**. Apply the included skin and leave **Speaker override** blank.
 5. Play a song on that speaker. Check that the title matches, then open **Up next**. If you’re upgrading from a direct connection, [check your saved settings](docs/SETUP.md#choose-a-connection) before removing a token.
@@ -83,6 +83,10 @@ If you use **Direct Music Assistant**, the plugin stores a separate token. Use H
 
 ## Testing and development
 
-[Beta test and rollback guide](docs/BETA.md) · [Build and release instructions](docs/RELEASE.md#development) · [License](LICENSE)
+[Beta test and rollback guide](docs/BETA.md) · [Build and release instructions](docs/RELEASE.md#development)
 
 If you report a problem, include the Kiosk and plugin versions, screen size, connection mode and what happened when you tapped the control. Please leave out tokens, server addresses and private dashboard backups.
+
+## License
+
+KS Stream Player and the optional Home Assistant bridge are available under the [MIT License](LICENSE). Album artwork shown in screenshots belongs to its respective owners and is excluded from this license.
