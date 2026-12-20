@@ -3,9 +3,11 @@ import java.util.*;
 public class SignalTest {
     public static void main(String[] args) {
         assert Signal.retrySeconds(0,1193000)==4;
-        assert Signal.retrySeconds(1,1193000)==15;
-        assert Signal.retrySeconds(2,1193000)==30;
-        assert Signal.retrySeconds(15,1193000)==60;
+        assert Signal.retrySeconds(1,1193000)==10;
+        assert Signal.retrySeconds(2,1193000)==10;
+        assert Signal.retrySeconds(30,203000)==10;
+        assert Signal.retrySeconds(31,1193000)==30;
+        assert Signal.retrySeconds(1,0)==15;
         assert Signal.retrySeconds(2,0)==-1;
         assert Signal.privateHost("192.168.1.5");
         assert !Signal.privateHost("192.168.1.5.example.com");
