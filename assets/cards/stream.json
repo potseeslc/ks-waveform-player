@@ -42,9 +42,17 @@
                 "fill": {"gradient": {"x1": 0, "x2": 480, "y1": 40, "y2": 40,
                   "colors": ["=data.stream.palette.accent ?? config.accent", "=data.stream.palette.accent ?? config.accent",
                              "=alpha(color('#FFFFFF'), 0)", "=alpha(color('#FFFFFF'), 0)"],
-                  "stops": "=[0, (player.progress ?? 0), (player.progress ?? 0), 1]"}}, "opacity": 0.9},
-               {"type": "line", "x1": 0, "x2": "=480 * (player.progress ?? 0)", "y1": 40, "y2": 40, "width": 4,
-                "stroke": "=data.stream.palette.accent ?? config.accent"}
+                  "stops": "=[0, (input.scrub != null ? input.scrub / 1000 : (player.progress ?? 0)), (input.scrub != null ? input.scrub / 1000 : (player.progress ?? 0)), 1]"}}, "opacity": 0.9},
+               {"type": "line", "x1": 0, "x2": "=480 * (input.scrub != null ? input.scrub / 1000 : (player.progress ?? 0))", "y1": 40, "y2": 40, "width": 4,
+                "stroke": "=data.stream.palette.accent ?? config.accent"},
+               {"type": "circle", "visible": "=input.scrub != null",
+                "cx": "=clamp(480 * (input.scrub ?? 0) / 1000, 9, 471)", "cy": 40, "r": 9, "fill": "#FFFFFF"},
+               {"type": "hit", "name": "scrub", "x": 0, "y": 0, "w": 480, "h": 80,
+                "visible": "=player.active && (player.duration ?? 0) > 0 && config.entity != null && (entity.attributes.supported_features ?? 0) % 4 >= 2",
+                "drag": {"axis": "x", "min": 0, "max": 1000, "step": 1,
+                 "on_change": {"action": "perform-action", "perform_action": "media_player.media_seek",
+                  "target": {"entity_id": "=config.entity"},
+                  "data": {"seek_position": "=clamp(floor(player.duration * value / 1000), 0, max(0, floor(player.duration) - 1))"}}}}
              ]},
             {"type": "text", "size": "=config.bleed ? (config.compact ? 15 : 19) : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
              "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"}

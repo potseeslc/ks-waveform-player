@@ -1,8 +1,8 @@
 # KS Stream Player
 
-A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap the cover to open Kiosk’s standard Now Playing controls.
+A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap anywhere on the waveform to jump to that point, or drag the white marker and release to seek. The same gesture works on the plain timeline before analysis finishes. Seeking requires a known track length and a configured Home Assistant player that supports seeking. Tap the cover to open Kiosk’s standard Now Playing controls.
 
-**Private alpha · 0.2.0-alpha.12** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
+**Private alpha · 0.2.0-alpha.13** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
 
 ### Echo Show 5 · compact layout
 
@@ -32,7 +32,7 @@ Copy `custom_components/ks_stream_player` into Home Assistant's `config/custom_c
 
 The response-only action `ks_stream_player.get_waveform` accepts a Music Assistant media player entity ID in `entity_id`. It checks entity read permission, uses the player's active queue (including a group queue), and returns the current track's title, first artist, duration and normalized RMS bins. Missing analysis returns empty bins. It depends on Home Assistant's Music Assistant runtime client and exposes no generic command proxy. Remove the config entry to unregister the action.
 
-In the plugin settings, set **Home Assistant waveform player** to the Music Assistant entity for the speaker you selected. In the card settings, use that entity for **Shuffle and repeat source**. The plugin uses Kiosk’s existing Home Assistant connection. Leave the direct server and token fields empty.
+In the plugin settings, set **Home Assistant waveform player** to the Music Assistant entity for the speaker you selected. In the card settings, use that entity for **Seek, shuffle and repeat source**. The plugin uses Kiosk’s existing Home Assistant connection. Leave the direct server and token fields empty.
 
 The waveform comes from Music Assistant’s track analysis. A plain progress line appears while analysis is missing or the track details disagree. For tracks with a known duration the player retries after 4 seconds, then every 10 seconds for five minutes and every 30 seconds thereafter while playback continues. It stops checking once a matching waveform arrives. To troubleshoot, run the following in Home Assistant’s **Developer tools → Actions**, replacing the example entity with your own.
 
