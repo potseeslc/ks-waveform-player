@@ -3,7 +3,7 @@
   "apiVersion": 1,
   "id": "ks-stream-player",
   "name": "KS Stream Player",
-  "version": "0.2.0-beta.9",
+  "version": "0.2.0-beta.10",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.27",
   "description": "Artwork and touch controls for the music playing on this kiosk\u2019s selected speaker.",
@@ -16,7 +16,8 @@
     "host.control",
     "ha",
     "dashboard.skin",
-    "dashboard.template"
+    "dashboard.template",
+    "ma"
   ],
   "settings": [
     {
@@ -39,16 +40,13 @@
       "type": "select",
       "options": [
         "Automatic",
+        "Kiosk Satellite",
         "Direct Music Assistant",
         "Home Assistant bridge"
       ],
       "default": "Automatic",
       "group": "Waveforms",
-      "visibleWhen": {
-        "key": "waveforms",
-        "equals": true
-      },
-      "description": "Automatic uses direct access with a server and token, otherwise the Home Assistant bridge. A saved waveform speaker override keeps the bridge in use."
+      "description": "Automatic uses Kiosk\u2019s Music Assistant login on new installs. Select Kiosk Satellite to ignore any saved plugin credentials or bridge override."
     },
     {
       "key": "server",
@@ -58,7 +56,7 @@
       "group": "Waveforms",
       "visibleWhen": {
         "key": "connection",
-        "notEquals": "Home Assistant bridge"
+        "equals": "Direct Music Assistant"
       },
       "description": "Enter a host and port, e.g. music.example.org:8095. HTTPS is the default. Changing servers clears the saved token."
     },
@@ -70,7 +68,7 @@
       "group": "Waveforms",
       "visibleWhen": {
         "key": "connection",
-        "notEquals": "Home Assistant bridge"
+        "equals": "Direct Music Assistant"
       },
       "description": "Anyone who can read this traffic can use your token with all its permissions. Only enable for a trusted network and an explicit http:// private IPv4 address."
     },
@@ -82,7 +80,7 @@
       "group": "Waveforms",
       "visibleWhen": {
         "key": "connection",
-        "notEquals": "Home Assistant bridge"
+        "equals": "Direct Music Assistant"
       },
       "description": "Use a limited account with player, queue, library and waveform access. Tapping a song requires playback permission. Enter on the kiosk if Remote Admin uses HTTP."
     },
@@ -110,7 +108,7 @@
       "group": "Waveforms",
       "visibleWhen": {
         "key": "connection",
-        "notEquals": "Direct Music Assistant"
+        "equals": "Home Assistant bridge"
       }
     }
   ],

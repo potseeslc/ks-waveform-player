@@ -22,7 +22,15 @@ final class Signal {
         return speaker;
     }
 
+    static boolean nativeMusic(Map<?,?> settings){
+        Object mode=settings.get("connection");
+        return "Kiosk Satellite".equals(mode) ||
+            ((mode==null || "Automatic".equals(mode)) && blank(settings.get("waveformEntity"))
+             && blank(settings.get("server")) && blank(settings.get("token")));
+    }
+
     static boolean direct(Map<?,?> settings){
+        if("Kiosk Satellite".equals(settings.get("connection"))) return false;
         if("Home Assistant bridge".equals(settings.get("connection"))) return false;
         if("Direct Music Assistant".equals(settings.get("connection"))) return true;
         return blank(settings.get("waveformEntity")) && !blank(settings.get("server"))

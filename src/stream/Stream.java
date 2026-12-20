@@ -178,6 +178,9 @@ public final class Stream implements KioskPlugin {
         view.put(key,value);
         host.publishCardData("stream",new HashMap<>(view));
     }
+    private Analysis nativeApi(){
+        return new Analysis(new KioskMusic((command,args,reply)->host.maCall(command,args,reply::done)));
+    }
     private void refresh(){
         if(stopped) return;
         long id=++generation;
@@ -200,6 +203,13 @@ public final class Stream implements KioskPlugin {
         }
         Object duration=current.get("durationMs");
         long ms=duration instanceof Number?((Number)duration).longValue():0;
+        if(Signal.nativeMusic(settings)){
+            String override=text(settings,"playerId");
+            Analysis api=nativeApi();
+            if(!active){report(id,"Kiosk Music Assistant · waiting for music",false);return;}
+            workers.schedule(()->connect(api,id,name,override,title,artist,ms,0),650,TimeUnit.MILLISECONDS);
+            return;
+        }
         if(Signal.direct(settings)){
             String url=text(settings,"server"), token=text(settings,"token");
             if(url.isEmpty() || token.isEmpty()){
@@ -257,6 +267,11 @@ public final class Stream implements KioskPlugin {
         }
     }
     private boolean transientError(long id,Exception failure){
+        if(failure instanceof KioskMusic.Failure){
+            KioskMusic.Failure error=(KioskMusic.Failure)failure;
+            report(id,error.hint()+" · standard timeline",false);
+            return Arrays.asList("timeout","unreachable","connection_lost").contains(error.code);
+        }
         if(failure instanceof Analysis.AccessDenied){
             report(id,"Music Assistant denied access · check token and permissions",true);
             return false;
@@ -393,7 +408,8 @@ public final class Stream implements KioskPlugin {
             return;
         }
         String url=text(settings,"server"),token=text(settings,"token");
-        if(!Signal.direct(settings) || url.isEmpty() || token.isEmpty()){
+        boolean nativeMode=Signal.nativeMusic(settings);
+        if(!nativeMode && (!Signal.direct(settings) || url.isEmpty() || token.isEmpty())){
             message.put("note","Connect Music Assistant in the plugin settings");
             panelData(seq,message);
             return;
@@ -408,7 +424,7 @@ public final class Stream implements KioskPlugin {
         workers.execute(()->{
             if(seq!=request || stopped) return;
             try {
-                Panel panel=new Panel(new Analysis(url,token,local),next,number);
+                Panel panel=new Panel(nativeMode?nativeApi():new Analysis(url,token,local),next,number);
                 panel.load(name,override,title,artist);
                 synchronized(Stream.this){
                     if(seq!=request || stopped) return;
@@ -424,7 +440,8 @@ public final class Stream implements KioskPlugin {
                 synchronized(Stream.this){
                     if(seq!=request || stopped) return;
                     shown=null;
-                    message.put("note",failure instanceof Analysis.AccessDenied ?
+                    message.put("note",failure instanceof KioskMusic.Failure ? ((KioskMusic.Failure)failure).hint() :
+                        failure instanceof Analysis.AccessDenied ?
                         "Check Music Assistant permissions" : "Couldn’t load "+next+". Tap to retry.");
                     panelData(seq,message);
                 }
