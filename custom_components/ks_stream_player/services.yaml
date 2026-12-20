@@ -1,0 +1,12 @@
+get_waveform:
+  name: Get current waveform
+  description: Returns the current Music Assistant track's normalized waveform or an empty list when unavailable.
+  fields:
+    entity_id:
+      name: Player
+      required: true
+      selector:
+        entity:
+          filter:
+            - domain: media_player
+              integration: music_assistant

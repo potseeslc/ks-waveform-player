@@ -27,3 +27,8 @@ Hardware checks still needed on both screen sizes include long titles, pause, ra
 
 ### Automatic playback screen
 Place the full-bleed card on a dedicated native dashboard and select that view under Native Dashboard screensaver. Enable double tap to dismiss for interactive controls, then restore your usual idle mode. Turn off stock Now Playing on play and in place of the screensaver. Enable **Show native dashboard screensaver during music** in the plugin. This uses screensaver.mode for a temporary override and host.control to start the screensaver when playback begins. Double-tap to leave until idle. After 15 seconds of paused or stopped playback, the previous screensaver takes over. Stopping the plugin releases the override.
+
+### Home Assistant waveform bridge
+Copy `custom_components/ks_stream_player` into Home Assistant's `config/custom_components/`, restart Core, and add **KS Stream Player** in Devices & services. The existing Music Assistant integration must be configured. No additional credentials are needed.
+
+The response-only action `ks_stream_player.get_waveform` accepts a Music Assistant media player entity ID in `entity_id`. It checks entity read permission, uses the player's active queue (including a group queue), and returns the current track's title, first artist, duration and normalized RMS bins. Missing analysis returns empty bins. It depends on Home Assistant's Music Assistant runtime client and exposes no generic command proxy. Remove the config entry to unregister the action.

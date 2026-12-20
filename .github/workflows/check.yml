@@ -17,6 +17,7 @@ jobs:
           distribution: temurin
           java-version: '21'
       - run: |
+          python3 -m unittest discover -s tests
           javac -d "$RUNNER_TEMP" src/stream/Signal.java tests/SignalTest.java
           java -ea -cp "$RUNNER_TEMP" stream.SignalTest
           python3 build.py sdk
