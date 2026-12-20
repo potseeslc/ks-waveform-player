@@ -243,6 +243,24 @@ public final class Stream implements KioskPlugin {
             });
         });
     }
-    @Override public void execute(String command,Map<String,Object> args){}
+    @Override public synchronized void execute(String command,Map<String,Object> args){
+        if(stopped || !"details".equals(command) || current==null
+                || !Boolean.TRUE.equals(current.get("active"))) return;
+        long id=generation;
+        // On a native dashboard screensaver, opening the overlay first is a silent no-op.
+        host.executeCommand("stopScreensaver", Collections.emptyMap(), (ok,data,error)->{
+            synchronized(Stream.this){
+                if(stopped || id!=generation) return;
+                if(!ok){host.status("Could not dismiss screensaver",true);return;}
+                workers.schedule(()->openDetails(id),550,TimeUnit.MILLISECONDS);
+            }
+        });
+    }
+    private synchronized void openDetails(long id){
+        if(stopped || id!=generation) return;
+        host.executeCommand("showNowPlaying",Collections.emptyMap(),(ok,data,error)->{
+            if(!ok && id==generation) host.status("Could not open Now Playing",true);
+        });
+    }
     @Override public synchronized void stop(){stopped=true;generation++;workers.shutdownNow();}
 }

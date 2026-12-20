@@ -10,7 +10,7 @@
     "children": [
       {
         "type": "stack", "flex": 10, "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
-        "tap": {"action": "player", "command": "now_playing"},
+        "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-stream-player/details"},
         "children": [
           {"type": "box", "align": "center",
            "child": {"type": "icon", "icon": "mdi:music", "size": 60, "color": "#FFFFFF"}},
@@ -88,7 +88,7 @@
                      "data": {"repeat": "=entity.attributes.repeat == 'off' ? 'all' : (entity.attributes.repeat == 'all' ? 'one' : 'off')"}},
              "child": {"type": "icon", "icon": "=entity.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'", "size": 26, "color": "#FFFFFF"}},
             {"type": "box", "width": 48, "height": 48, "align": "center",
-             "tap": {"action": "player", "command": "now_playing"},
+             "tap": {"action": "navigate", "navigation_path": "ks://plugin/ks-stream-player/details"},
              "child": {"type": "icon", "icon": "mdi:music-box-outline", "size": 26, "color": "#FFFFFF"}}
           ]}
         ]

@@ -3,7 +3,7 @@
   "apiVersion": 1,
   "id": "ks-stream-player",
   "name": "KS Stream Player",
-  "version": "0.2.0-alpha.16",
+  "version": "0.2.0-alpha.17",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.8",
   "description": "Artwork and touch controls for the music playing on this kiosk\u2019s selected speaker.",
@@ -133,5 +133,10 @@
     ]
   },
   "entryClass": "stream.Stream",
-  "commands": []
+  "commands": [
+    {
+      "id": "details",
+      "title": "Open Now Playing"
+    }
+  ]
 }

@@ -33,3 +33,22 @@ assert.ok(!run(hit.visible));
 entity.attributes.supported_features=2;
 player.duration=null;
 assert.ok(!run(hit.visible));
+
+for (const layout of card.child.children) {
+  const taps = [];
+  function collect(node) {
+    if (!node || typeof node !== 'object') return;
+    if (node.tap) taps.push(node.tap);
+    Object.values(node).forEach(collect);
+  }
+  collect(layout);
+  assert.deepEqual(taps.map(t => t.command || t.perform_action || t.navigation_path),
+    ['ks://plugin/ks-stream-player/details','previous','play_pause','next','mute',
+     'media_player.shuffle_set','media_player.repeat_set','ks://plugin/ks-stream-player/details']);
+  const entity = {attributes: {shuffle:false,repeat:'off'}};
+  assert.equal(eval(taps[5].data.shuffle.slice(1)),true);
+  for (const expected of ['all','one','off']) {
+    entity.attributes.repeat=eval(taps[6].data.repeat.slice(1));
+    assert.equal(entity.attributes.repeat,expected);
+  }
+}

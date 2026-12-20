@@ -26,8 +26,8 @@
             "flex": 10,
             "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
             "tap": {
-              "action": "player",
-              "command": "now_playing"
+              "action": "navigate",
+              "navigation_path": "ks://plugin/ks-stream-player/details"
             },
             "children": [
               {
@@ -347,8 +347,8 @@
                     "height": 48,
                     "align": "center",
                     "tap": {
-                      "action": "player",
-                      "command": "now_playing"
+                      "action": "navigate",
+                      "navigation_path": "ks://plugin/ks-stream-player/details"
                     },
                     "child": {
                       "type": "icon",
@@ -373,8 +373,8 @@
             "type": "stack",
             "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
             "tap": {
-              "action": "player",
-              "command": "now_playing"
+              "action": "navigate",
+              "navigation_path": "ks://plugin/ks-stream-player/details"
             },
             "children": [
               {
@@ -694,8 +694,8 @@
                     "height": 48,
                     "align": "center",
                     "tap": {
-                      "action": "player",
-                      "command": "now_playing"
+                      "action": "navigate",
+                      "navigation_path": "ks://plugin/ks-stream-player/details"
                     },
                     "child": {
                       "type": "icon",
