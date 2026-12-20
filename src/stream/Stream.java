@@ -17,7 +17,7 @@ public final class Stream implements KioskPlugin {
     private boolean stopped;
     private int events;
     private boolean playing, holding;
-    private ScheduledFuture<?> release;
+    private ScheduledFuture<?> release, retry;
 
     // Only a playback transition opens the screen. A manual dismissal lasts
     // until idle, even when tracks, artwork or volume change.
@@ -111,6 +111,7 @@ public final class Stream implements KioskPlugin {
     private void refresh(){
         if(stopped) return;
         long id=++generation;
+        if(retry!=null){retry.cancel(false);retry=null;}
         view.clear();
         String title=text(current,"title"), artist=text(current,"artist");
         publish(id,"title",title);
@@ -122,6 +123,7 @@ public final class Stream implements KioskPlugin {
         long ms=duration instanceof Number?((Number)duration).longValue():0;
         String entity=text(settings,"waveformEntity");
         if(!entity.isEmpty() && !title.isEmpty()){
+            host.status("Checking track waveform",false);
             loadHome(id,entity,title,artist,ms,0);
             return;
         }
@@ -155,9 +157,11 @@ public final class Stream implements KioskPlugin {
                         return;
                     }
                 }
-                if(attempt<2){
-                    workers.schedule(()->loadHome(id,entity,title,artist,ms,attempt+1),attempt==0?4:30,TimeUnit.SECONDS);
-                }else host.status(ok?"No matching waveform":"Check Home Assistant waveform action",!ok);
+                boolean empty=response instanceof Map && ((Map<?,?>)response).get("bins") instanceof List
+                    && ((List<?>)((Map<?,?>)response).get("bins")).isEmpty();
+                host.status(!ok ? "Check Home Assistant waveform action" :
+                    (empty ? "No analysis available yet" : "No matching waveform"),!ok);
+                retryWave(id,ms,attempt,()->loadHome(id,entity,title,artist,ms,attempt+1));
             }
         });
     }
@@ -167,8 +171,18 @@ public final class Stream implements KioskPlugin {
             List<Integer> points=api.fetch(player,title,artist,ms);
             if(!points.isEmpty()){publish(id,"points",points);return;}
         } catch(Exception failure){publish(id,"status","Analysis unavailable");}
-        if(attempt<2 && id==generation)
-            workers.schedule(()->load(api,id,player,title,artist,ms,attempt+1),attempt==0?4:30,TimeUnit.SECONDS);
+        retryWave(id,ms,attempt,()->load(api,id,player,title,artist,ms,attempt+1));
+    }
+    private synchronized void retryWave(long id,long ms,int attempt,Runnable task){
+        if(stopped || id!=generation || !playing) return;
+        int delay=Signal.retrySeconds(attempt,ms);
+        if(delay<0) return;
+        retry=workers.schedule(()->{
+            synchronized(Stream.this){
+                if(stopped || id!=generation || !playing) return;
+            }
+            task.run();
+        },delay,TimeUnit.SECONDS);
     }
     private synchronized void artwork(long id,int attempt){
         if(id!=generation || stopped) return;

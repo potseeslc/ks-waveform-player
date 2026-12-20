@@ -3,6 +3,14 @@ package stream;
 import java.util.*;
 
 final class Signal {
+    // Analysis may finish well after playback begins. Avoid polling live radio forever.
+    static int retrySeconds(int attempt,long durationMs){
+        if(attempt==0) return 4;
+        if(attempt==1) return 15;
+        if(durationMs<=0) return -1;
+        return attempt==2?30:60;
+    }
+
     static boolean privateHost(String host) {
         String[] octets=host.split("\\.",-1);
         if(octets.length!=4) return false;

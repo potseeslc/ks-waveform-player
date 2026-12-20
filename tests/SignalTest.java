@@ -2,6 +2,11 @@ package stream;
 import java.util.*;
 public class SignalTest {
     public static void main(String[] args) {
+        assert Signal.retrySeconds(0,1193000)==4;
+        assert Signal.retrySeconds(1,1193000)==15;
+        assert Signal.retrySeconds(2,1193000)==30;
+        assert Signal.retrySeconds(15,1193000)==60;
+        assert Signal.retrySeconds(2,0)==-1;
         assert Signal.privateHost("192.168.1.5");
         assert !Signal.privateHost("192.168.1.5.example.com");
         assert !Signal.privateHost("172.32.1.5");
