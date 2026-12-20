@@ -2,7 +2,7 @@
 
 A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap anywhere on the waveform to jump to that point, or drag the white marker and release to seek. The same gesture works on the plain timeline before analysis finishes. Seeking requires a known track length and a configured Home Assistant player that supports seeking. Tap the cover to open Kiosk’s standard Now Playing controls.
 
-**Private alpha · 0.2.0-alpha.13** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
+**Private alpha · 0.2.0-alpha.15** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
 
 ### Echo Show 5 · compact layout
 
@@ -12,7 +12,21 @@ A full-screen music player for Kiosk Satellite. The cover sets the background co
 
 ![Tablet playing Loss Aversion with a pink waveform matched to the album cover](docs/images/tablet.jpg)
 
-## Install the player
+## Installation
+
+### Community Plugins
+
+Private alpha. The following install link is for the future public release. The player is awaiting publication and review.
+
+[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-stream-player)
+
+### Start from a template
+
+After installing and enabling the plugin, pick a speaker under **Settings → Media Player → Player**. In the native dashboard editor, choose **Start from template → Plugins**. Choose the small display, landscape tablet or portrait tablet Stream Player template. Confirm that the suggested Home Assistant player is the same speaker, then accept the full-bleed skin. A grouped player may report a different title during a transfer. The card only overlays the Home Assistant cover when its track title matches and the album names agree when both are present.
+
+Playback controls and the normal timeline work without a Music Assistant token. Set up the optional waveform connection below for real audio peaks. The plugin reads logical display dimensions from Kiosk every ten seconds and adjusts the full-bleed card. Kiosk controls the dashboard grid independently. If its row count needs adjustment after rotation, use the manual instructions below. Compact layout caps text and control sizes for small screens.
+
+### Manual
 
 1. Use Kiosk Satellite 2026.12.8 or newer on Android 7 or newer. Both examples above ran on Kiosk Satellite 2026.12.27.
 2. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml). Extract the outer archive. Verify the versioned ZIP against the included SHA-256 file.
@@ -55,7 +69,7 @@ Playback opens the card. Double-tap to leave until the next idle timeout. After 
 
 ## Permissions and alternative connection
 
-The card and skin use `dashboard.card` and `dashboard.skin`. The plugin uses `host.read` for playback and artwork, `ha` for the waveform action, and `screensaver.mode` and `host.control` for automatic display. Kiosk’s [Music Assistant plugin API](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) does not currently list `audio_analysis/wave_form`.
+The card, skin and dashboard presets use `dashboard.card`, `dashboard.skin` and `dashboard.template`. The plugin reads display dimensions locally. Playback commands go to Kiosk or the configured Home Assistant player. The card requests matching cover images through Home Assistant. The plugin uses `host.read` for playback and artwork, `ha` for the waveform action, and `screensaver.mode` and `host.control` for automatic display. Kiosk’s [Music Assistant plugin API](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) does not currently list `audio_analysis/wave_form`.
 
 For optional direct access only, leave the waveform entity blank and configure the following:
 
@@ -63,10 +77,10 @@ For optional direct access only, leave the waveform entity blank and configure t
 - **Music Assistant read token** in the masked secret field. Use a dedicated account or token with queue read access to the target player and permission to read audio analysis. The plugin sends this credential to the configured server. Clear the token before switching servers. Never commit it.
 - **Music Assistant player ID** for the speaker the card follows. Leave blank only for local Sendspin auto-detection. A companion tablet may need its speaker's explicit ID.
 
-In direct mode the plugin reads `player_queues/get_active_queue`, checks the current track against Kiosk and passes the stream's provider and item ID to [Music Assistant's waveform command](https://github.com/music-assistant/frontend/blob/main/src/composables/useActiveTrackWaveform.ts). It combines adjacent RMS bins into a mirrored envelope. Missing analysis, mismatched metadata, unsupported sources and unavailable connections leave a simple progress line. The played section of the waveform follows the cover palette. The waveform is display-only.
+In direct mode the plugin reads `player_queues/get_active_queue`, checks the current track against Kiosk and passes the stream's provider and item ID to [Music Assistant's waveform command](https://github.com/music-assistant/frontend/blob/main/src/composables/useActiveTrackWaveform.ts). It combines adjacent RMS bins into a mirrored envelope. Missing analysis, mismatched metadata, unsupported sources and unavailable connections leave a simple progress line. The played section of the waveform follows the cover palette. Tap or drag to seek on supported players.
 
 ## Development
 
-Use Python 3, JDK 21 and Android SDK with platform and build tools. Check out [the SDK](https://github.com/jxlarrea/kiosk-satellite-plugins/tree/1e72929e13a0d6ba0d0d63f4109077f374ed6939) alongside the project. Run `python3 build.py ../kiosk-satellite-plugins`. See .github/workflows/check.yml for the exact test and build steps.
+Edit `src/layout.json` and run `python3 layout.py` to update both orientations. See [Community release checks](docs/RELEASE.md). Use Python 3, JDK 21 and Android SDK with platform and build tools. Check out [the SDK](https://github.com/jxlarrea/kiosk-satellite-plugins/tree/1e72929e13a0d6ba0d0d63f4109077f374ed6939) alongside the project. Run `python3 build.py ../kiosk-satellite-plugins`. See .github/workflows/check.yml for the exact test and build steps.
 
 Remaining hardware checks include long titles, rapid album changes, live radio and grouped playback.

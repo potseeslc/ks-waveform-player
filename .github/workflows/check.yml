@@ -1,5 +1,9 @@
 name: Card checks
-on: [push, pull_request]
+on:
+  push:
+  pull_request:
+  release:
+    types: [published]
 permissions:
   contents: read
 jobs:
@@ -29,3 +33,28 @@ jobs:
           path: |
             dist/*.zip
             dist/*.sha256
+            dist/kiosk-satellite-plugin.json
+  publish-assets:
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    needs: package
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ks-stream-player
+          path: dist
+      - name: Verify and attach the stable package
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          version=$(jq -r .version kiosk-satellite-plugin.json)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          [[ "${GITHUB_REF_NAME#v}" == "$version" ]]
+          zip="ks-stream-player-$version.zip"
+          sha256sum --check "$zip.sha256"
+          unzip -p "$zip" kiosk-satellite-plugin.json | cmp - kiosk-satellite-plugin.json
+          gh release upload "$GITHUB_REF_NAME" kiosk-satellite-plugin.json "$zip" "$zip.sha256" --repo "$GITHUB_REPOSITORY"
