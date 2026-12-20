@@ -2,6 +2,18 @@ package stream;
 import java.util.*;
 public class SignalTest {
     public static void main(String[] args) {
+        var a=Map.of("entity","media_player.office");
+        var b=Map.of("entity","media_player.den");
+        for(var rows:List.of(List.of(a),List.of(a,a),List.of(Map.of(),a)))
+            assert Signal.cardSpeaker(Map.of("cards",Map.of("stream",rows))).equals("media_player.office");
+        for(var rows:List.of(List.of(),List.of(a,b),List.of(Map.of("entity","light.den")),List.of("bad")))
+            assert Signal.cardSpeaker(Map.of("cards",Map.of("stream",rows))).isEmpty();
+        assert Signal.cardSpeaker(null).isEmpty();
+        assert Signal.cardSpeaker(Map.of()).isEmpty();
+        assert Signal.waveformSource(Map.of(),"media_player.office").equals("media_player.office");
+        assert Signal.waveformSource(Map.of("server","https://example.org"),"media_player.office").isEmpty();
+        assert Signal.waveformSource(Map.of("token","test"),"media_player.office").isEmpty();
+        assert Signal.waveformSource(Map.of("waveformEntity","media_player.den"),"media_player.office").equals("media_player.den");
         assert Signal.retrySeconds(0,1193000)==4;
         assert Signal.retrySeconds(1,1193000)==10;
         assert Signal.retrySeconds(2,1193000)==10;

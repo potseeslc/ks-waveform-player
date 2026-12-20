@@ -15,7 +15,28 @@ public final class Stream implements KioskPlugin {
     private String identity="", localId="";
     private volatile long generation;
     private boolean stopped;
-    private int events;
+    private int events, cardRead;
+    private String speaker="";
+    private long bridgeRetryAt;
+
+    private synchronized void readSpeaker(int attempt){
+        if(stopped) return;
+        int request=++cardRead;
+        host.executeCommand("getCardSettings",Collections.emptyMap(),(ok,data,error)->{
+            synchronized(Stream.this){
+                if(stopped || request!=cardRead) return;
+                String next=ok ? Signal.cardSpeaker(data) : "";
+                String previous=Signal.waveformSource(settings,speaker);
+                speaker=next;
+                if(current!=null && !previous.equals(Signal.waveformSource(settings,next))) refresh();
+                if(!ok && attempt<2) workers.schedule(()->{
+                    synchronized(Stream.this){
+                        if(request==cardRead) readSpeaker(attempt+1);
+                    }
+                },2,TimeUnit.SECONDS);
+            }
+        });
+    }
     private boolean playing, holding;
     private ScheduledFuture<?> release, retry;
 
@@ -51,6 +72,8 @@ public final class Stream implements KioskPlugin {
         settings=new HashMap<>(config);
         host.subscribe("player.state");
         host.subscribe("sendspin.player");
+        host.subscribe("cards.settings");
+        readSpeaker(0);
         measureDisplay();
         workers.scheduleWithFixedDelay(this::measureDisplay, 10, 10, TimeUnit.SECONDS);
         int initial=events;
@@ -102,6 +125,7 @@ public final class Stream implements KioskPlugin {
         }
     }
     @Override public synchronized void onEvent(String event,Map<String,Object> data){
+        if(event.equals("ks.cards.settings")) readSpeaker(0);
         if(event.equals("ks.player.state")) {events++; update(data);}
         if(event.equals("ks.sendspin.player")) local(data);
     }
@@ -140,8 +164,9 @@ public final class Stream implements KioskPlugin {
         String player=text(settings,"playerId").isEmpty()?localId:text(settings,"playerId");
         Object duration=current.get("durationMs");
         long ms=duration instanceof Number?((Number)duration).longValue():0;
-        String entity=text(settings,"waveformEntity");
+        String entity=Signal.waveformSource(settings,speaker);
         if(!entity.isEmpty() && !title.isEmpty()){
+            if(System.nanoTime()<bridgeRetryAt && text(settings,"waveformEntity").isEmpty()) return;
             host.status("Checking track waveform",false);
             loadHome(id,entity,title,artist,ms,0);
             return;
@@ -166,6 +191,12 @@ public final class Stream implements KioskPlugin {
         host.haCall(message,(ok,data,error)->{
             synchronized(Stream.this){
                 if(stopped || id!=generation) return;
+                if(!ok && data instanceof Map && "service_not_found".equals(((Map<?,?>)data).get("code"))
+                        && text(settings,"waveformEntity").isEmpty()){
+                    bridgeRetryAt=System.nanoTime()+TimeUnit.MINUTES.toNanos(10);
+                    host.status("Timeline ready. Optional waveform bridge not installed.",false);
+                    return;
+                }
                 Object response=ok && data instanceof Map ? ((Map<?,?>)data).get("response") : null;
                 if(response instanceof Map){
                     Map<?,?> track=(Map<?,?>)response;

@@ -3,6 +3,35 @@ package stream;
 import java.util.*;
 
 final class Signal {
+    // The SDK does not identify the visible dashboard. Never pick the first room.
+    static String cardSpeaker(Object result){
+        if(!(result instanceof Map)) return "";
+        Object cards=((Map<?,?>)result).get("cards");
+        if(!(cards instanceof Map)) return "";
+        Object rows=((Map<?,?>)cards).get("stream");
+        if(!(rows instanceof List)) return "";
+        String speaker="";
+        for(Object row:(List<?>)rows){
+            if(!(row instanceof Map)) return "";
+            Object value=((Map<?,?>)row).get("entity");
+            if(value==null || "".equals(value)) continue;
+            if(!(value instanceof String) || !((String)value).matches("media_player[.][a-z0-9_]+")) return "";
+            if(!speaker.isEmpty() && !speaker.equals(value)) return "";
+            speaker=(String)value;
+        }
+        return speaker;
+    }
+
+    static String waveformSource(Map<?,?> settings,String speaker){
+        Object override=settings.get("waveformEntity");
+        if(override instanceof String && !((String)override).trim().isEmpty()) return ((String)override).trim();
+        for(String key:Arrays.asList("server","token")){
+            Object value=settings.get(key);
+            if(value instanceof String && !((String)value).trim().isEmpty()) return "";
+        }
+        return speaker;
+    }
+
     // Analysis may finish well after playback begins. Avoid polling live radio forever.
     static int retrySeconds(int attempt,long durationMs){
         if(attempt==0) return 4;
