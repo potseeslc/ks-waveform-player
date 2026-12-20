@@ -1,0 +1,46 @@
+{
+  "type": "box", "fill": "#17181D", "radius": 22, "padding": "=config.compact ? 10 : 16",
+  "child": {
+    "type": "row", "align": "center", "gap": "=config.compact ? 12 : 22",
+    "children": [
+      {
+        "type": "stack", "width": "=config.compact ? 118 : 172", "height": "=config.compact ? 118 : 172",
+        "tap": {"action": "player", "command": "now_playing"},
+        "children": [
+          {"type": "box", "fill": "#292A33", "radius": 14, "align": "center",
+           "width": "=config.compact ? 118 : 172", "height": "=config.compact ? 118 : 172",
+           "child": {"type": "icon", "icon": "mdi:music", "size": 46, "color": "=config.accent"},
+           "visible": "=player.artwork == null"},
+          {"type": "image", "src": "=player.artwork", "visible": "=player.artwork != null",
+           "width": "=config.compact ? 118 : 172", "height": "=config.compact ? 118 : 172",
+           "fit": "contain", "radius": 14}
+        ]
+      },
+      {
+        "type": "column", "flex": 1, "align": "stretch", "justify": "center", "gap": "=config.compact ? 4 : 8",
+        "children": [
+          {"type": "text", "text": "=player.name ?? 'Music'", "color": "=config.accent",
+           "size": 13, "weight": "medium", "max_lines": 1},
+          {"type": "text", "text": "=player.title ?? (player.active ? 'Streaming' : 'Nothing playing')",
+           "color": "#FAFAFC", "weight": "semibold", "size": "=config.compact ? 18 : 24", "max_lines": 1},
+          {"type": "text", "text": "=player.artist ?? player.album ?? ''", "color": "#C1C2CB",
+           "size": "=config.compact ? 14 : 16", "max_lines": 1},
+          {"type": "progress", "visible": "=player.progress != null", "value": "=player.progress ?? 0",
+           "height": 4, "radius": 2, "track": "#393B44", "color": "=config.accent"},
+          {"type": "row", "justify": "center", "align": "center", "gap": "=config.compact ? 4 : 14",
+           "children": [
+             {"type": "box", "width": 48, "height": 48, "align": "center",
+              "tap": {"action": "player", "command": "previous"},
+              "child": {"type": "icon", "icon": "mdi:skip-previous", "color": "#FAFAFC", "size": 29}},
+             {"type": "box", "width": 52, "height": 52, "radius": 26, "align": "center", "fill": "=config.accent",
+              "tap": {"action": "player", "command": "play_pause"},
+              "child": {"type": "icon", "icon": "=player.playing ? 'mdi:pause' : 'mdi:play'", "color": "#17181D", "size": 30}},
+             {"type": "box", "width": 48, "height": 48, "align": "center",
+              "tap": {"action": "player", "command": "next"},
+              "child": {"type": "icon", "icon": "mdi:skip-next", "color": "#FAFAFC", "size": 29}}
+           ]}
+        ]
+      }
+    ]
+  }
+}
