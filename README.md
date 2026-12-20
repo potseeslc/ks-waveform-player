@@ -1,23 +1,26 @@
 # KS Stream Player
 
-A music card for Kiosk Satellite native dashboards on tablets and Echo Show displays running Kiosk Satellite. This private alpha is ready for device testing.
+A native Kiosk Satellite dashboard card for tablets and Echo Show displays running Kiosk Satellite. The card pairs square cover art with an album-colored background, artist, title, album, elapsed and remaining time, transport controls and a volume slider when supported. Tap the cover to open Kiosk's Now Playing view.
 
-The card follows the player chosen in **Settings → Media Player → Player**. Select the intended speaker there first, especially on companion tablets. Kiosk handles playback, streaming credentials and audio routing. The plugin declares only `dashboard.card` and has no separate server.
+## Try the private alpha
 
-## Try the card
+1. Use Kiosk Satellite 2026.12.8 or newer on Android 7 or newer. Select a player in **Settings → Media Player → Player**.
+2. Download the **ks-stream-player** artifact from a successful [Card checks build](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml). Extract the outer artifact. The inner versioned ZIP is the plugin. Check it with the included SHA-256 file.
+3. Use [Plugin Manager](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/installing-plugins.md) to install and enable the plugin. It requests dashboard.card and host.read to render the card and sample current artwork.
+4. In a native dashboard choose **Add card → Controls → Stream Player**. Try 12 columns and 6 rows first. Use **Compact layout** on a small landscape display. The color setting applies when artwork is unavailable.
 
-1. Use Kiosk Satellite 2026.12.8 or newer on Android 7 or newer. Run `python3 build.py` from this checkout to generate the ZIP and checksum in `dist/`.
-2. Install the ZIP using Kiosk Satellite's [Plugin Manager](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/installing-plugins.md) and enable the plugin.
-3. Edit a native dashboard and choose **Add card → Controls → Stream Player**. Start at full width. Enable **Compact layout** for a small landscape display. Choose an accent color in the card settings.
-4. Start music on the selected player. Tap the artwork to open Kiosk's full Now Playing view. Use previous, play/pause and next on the card when the source supports them.
+## Music Assistant waveform
 
-## Device checks
+Kiosk controls playback. Its [plugin command list](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) omits audio_analysis/wave_form. To enable the waveform, configure the following in this plugin's settings on each device.
 
-- Tablet and Echo Show 5: check clipping and touch targets, including long titles.
-- Switch albums, pause and resume. Check that the artwork follows the track.
-- Try a live stream with no duration and a track with no artwork.
-- Verify the companion tablet controls the intended speaker and voice interruptions still work.
+- **Music Assistant HTTPS base URL** such as `https://music.example.org`. Use the server root with a trusted certificate, without /api. Redirects and cleartext HTTP are refused.
+- **Music Assistant read token** in the masked secret field. Use a dedicated account or token with queue read access to the target player and permission to read audio analysis. The plugin sends this credential to the configured server. Clear the token before switching servers. Never commit it.
+- **Music Assistant player ID** for the speaker the card follows. Leave blank only for local Sendspin auto-detection. A companion tablet may need its speaker's explicit ID.
 
-The package passed the upstream manifest and ZIP validators. Rendering and playback have not been tested on hardware. This build leaves the built-in player and screensaver in place.
+The plugin reads player_queues/get_active_queue, checks the current track against Kiosk and passes the stream's provider and item ID to [Music Assistant's waveform command](https://github.com/music-assistant/frontend/blob/main/src/composables/useActiveTrackWaveform.ts). It combines adjacent RMS bins into a mirrored envelope. Missing analysis, mismatched metadata, unsupported sources and unavailable connections leave a simple progress line. The waveform is display-only.
 
-[Native player bindings](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#the-kiosks-player) · [SDK changelog](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/CHANGELOG.md)
+## Development
+
+Use Python 3, JDK 21 and Android SDK with platform and build tools. Check out [the SDK](https://github.com/jxlarrea/kiosk-satellite-plugins/tree/1e72929e13a0d6ba0d0d63f4109077f374ed6939) alongside the project. Run `python3 build.py ../kiosk-satellite-plugins`. See .github/workflows/check.yml for the exact test and build steps.
+
+Hardware checks still needed on both screen sizes include long titles, pause, rapid album changes, live radio, a track with known analysis, and the correct speaker on a companion tablet. No stock screensaver or player is replaced.
