@@ -3,7 +3,7 @@ package stream;
 import java.util.*;
 
 final class Layout {
-    private static double number(Map<?,?> data, String key) {
+    static double number(Map<?,?> data, String key) {
         Object v = data.get(key);
         return v instanceof Number ? ((Number)v).doubleValue() : 0;
     }

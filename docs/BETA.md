@@ -1,17 +1,17 @@
-# KS Stream Player 0.2.0-beta.14
+# KS Stream Player 0.2.0-beta.15
 
 Private release candidate for testing. The minimum version is Kiosk Satellite 2026.12.28 because earlier builds ignore scrolling on clipped groups. [Native scrolling](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#touch) and [native waveform access](https://github.com/jxlarrea/kiosk-satellite/issues/2038#issuecomment-7893441258) both need a hardware check.
 
 ## Install on one test screen
 
 1. Confirm the published Kiosk version and Music Assistant 2.10 or newer. Save the current plugin ZIP and a private dashboard/settings backup. Keep credentials out of screenshots and bug reports.
-2. Use a successful Card checks artifact for the intended commit. Verify the inner ZIP with `shasum -a 256 -c ks-stream-player-0.2.0-beta.14.zip.sha256`. Install only the player ZIP in Plugin Manager. Review the new Music Assistant permission.
+2. Use a successful Card checks artifact for the intended commit. Verify the inner ZIP with `shasum -a 256 -c ks-stream-player-0.2.0-beta.15.zip.sha256`. Install only the player ZIP in Plugin Manager. Review the new Music Assistant permission.
 3. Choose Kiosk Satellite under Connection, confirm Kiosk’s Music Assistant login and speaker, then start music. Existing dashboards can stay in place. On a new installation use Start from template → Plugins → Stream Player.
 4. Confirm the status says Kiosk Music Assistant. Do not remove old credentials until the upgrade and rollback paths have been checked.
 
-## Floating shortcut in beta.14
+## Floating shortcut in beta.15
 
-Test with the stock player still available. Confirm the plugin shortcut defaults to off. Enable it and verify the note appears on the dashboard during music. Tap it and check the same track continues. Try dismissing twice, pausing, changing profiles and turning the option off. Check the shortcut stays out of the way of the queue, voice UI and camera view.
+Test with the stock player still available. Confirm the plugin shortcut defaults to off. Enable it and verify the cover appears on the dashboard during music. Drag to each edge, restart and rotate. Check the ring after a seek and the image on the next song. Try a live stream without a duration. Check that dragging leaves playback alone and nearby controls still work. Tap it and check the same track continues. Try dismissing twice, pausing, changing profiles and turning the option off. Check the shortcut stays out of the way of the queue, voice UI and camera view.
 
 ## First use in beta.13
 

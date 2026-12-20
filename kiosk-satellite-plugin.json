@@ -4,7 +4,7 @@
   "id": "ks-stream-player",
   "name": "KS Stream Player",
   "icon": "icon.png",
-  "version": "0.2.0-beta.14",
+  "version": "0.2.0-beta.15",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.28",
   "description": "Artwork and touch controls for the music playing on this kiosk\u2019s selected speaker.",
@@ -33,7 +33,7 @@
       "title": "Floating Stream Player shortcut",
       "type": "boolean",
       "default": false,
-      "description": "Tap the music note to return to Stream Player during playback. Turn off Kiosk’s floating player separately to avoid two buttons.",
+      "description": "Tap the floating cover to open Stream Player. Drag to move it. Turn off Kiosk’s floating player separately to avoid two buttons.",
       "visibleWhen": {
         "key": "musicScreen",
         "equals": true

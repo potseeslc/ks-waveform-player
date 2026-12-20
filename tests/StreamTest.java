@@ -12,9 +12,11 @@ public class StreamTest implements PluginHost {
     final Map<String,Map<String,Object>> cards=new ConcurrentHashMap<>();
     final Set<String> subscriptions=new HashSet<>();
     volatile int starts, clears, reads, follows, unfollows;
+    OverlaySpec last;
     volatile boolean shortcut;
     public void showOverlay(String key,OverlaySpec spec,OverlayFactory factory){
         assert key.equals("music") && spec.layer().equals(OverlaySpec.LAYER_DASHBOARD);
+        last=spec;
         shortcut=true;
     }
     public void hideOverlay(String key){assert key.equals("music");shortcut=false;}
@@ -61,6 +63,33 @@ public class StreamTest implements PluginHost {
         var host=new StreamTest();
         var dir=java.nio.file.Files.createTempDirectory("stream-tip");
         host.directory=dir.toString();
+        var bubble=new Bubble(host,Runnable::run,()->{});
+        bubble.track(Map.of("positionMs",1000,"durationMs",10000,"playing",true),true,100);
+        assert bubble.progress(4100)==.5f;
+        bubble.track(Map.of("positionMs",2000,"playing",true),false,4200);
+        assert bubble.progress(4200)==.2f && bubble.progress(20000)==1;
+        bubble.track(playing,true,21000);
+        assert bubble.progress(22000)<0;
+        assert Bubble.shift(.5f,200,-120)==0 && Bubble.shift(.5f,200,120)==200;
+        bubble.measure(Map.of("screenDensity",2,"screenWidth",1176,"screenHeight",776));
+        bubble.show(true);
+        assert host.last.offsetX()==0 && host.last.offsetY()==0;
+        bubble.drop(125,400);
+        assert host.last.offsetX()==-375 && host.last.offsetY()==0;
+        bubble.show(false);
+        bubble=new Bubble(host,Runnable::run,()->{});
+        bubble.measure(Map.of("screenDensity",1,"screenWidth",388,"screenHeight",588));
+        bubble.show(true);
+        assert host.last.offsetX()==-225 && host.last.offsetY()==0;
+        bubble.show(false);
+        var saved=dir.resolve("shortcut-position");
+        java.nio.file.Files.write(saved,new byte[]{1,2,3});
+        bubble=new Bubble(host,Runnable::run,()->{});
+        bubble.measure(Map.of("screenDensity",1,"screenWidth",388,"screenHeight",588));
+        bubble.show(true);
+        assert host.last.offsetX()==0 && host.last.offsetY()==0;
+        bubble.show(false);
+        java.nio.file.Files.delete(saved);
         var plugin=new Stream();
         try {
             plugin.start(host,Map.of("connection","Home Assistant bridge","musicScreen",true,"waveforms",false));

@@ -28,7 +28,7 @@ Playback opens the card. Double-tap the cover to return to your dashboard until 
 ## Floating shortcut
 
 1. Set up the music screensaver above. In Stream Player settings, turn on **Floating Stream Player shortcut**.
-2. Play a song. Double-tap the cover to return to the dashboard. Tap the music note in the lower right to reopen Stream Player.
+2. Play a song. Double-tap the cover to return to the dashboard. Tap the small floating cover to reopen Stream Player. Drag it anywhere on the dashboard. Each screen remembers where you left it. The ring shows track progress when the duration is known. A music note stands in for missing artwork.
 3. Once that works, turn off **Settings → Media Player → Floating Player → Show the floating player** in Kiosk. That hides the stock player. Turn it back on if you disable the plugin.
 
 The shortcut is off by default. It appears during playback and sits behind Kiosk’s screensaver, menus and voice interface. It opens the music screensaver without sending playback commands.

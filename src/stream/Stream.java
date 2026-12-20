@@ -103,6 +103,7 @@ public final class Stream implements KioskPlugin {
     private int screenFailures, profiles;
     private ScheduledFuture<?> release, retry, screenRetry;
 
+    private Bubble bubble;
     private boolean shortcutShown, opening;
     private boolean wantShortcut(){
         return !stopped && mediaAllowed && holding && !clearing && playing && current!=null
@@ -113,22 +114,7 @@ public final class Stream implements KioskPlugin {
         boolean wanted=wantShortcut();
         if(wanted==shortcutShown) return;
         try {
-            if(wanted){
-                // The dashboard layer stays below the screensaver, menu and voice UI.
-                host.showOverlay("music",OverlaySpec.at(OverlaySpec.BOTTOM_RIGHT).size(56,56).inset(16),
-                    (context,theme)->{
-                        android.widget.ImageButton button=new android.widget.ImageButton(context);
-                        button.setContentDescription("Open Stream Player");
-                        button.setImageDrawable(theme.icon("mdi:music","onPrimary"));
-                        android.graphics.drawable.GradientDrawable circle=new android.graphics.drawable.GradientDrawable();
-                        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
-                        circle.setColor(theme.color("primary"));
-                        button.setBackground(circle);
-                        button.setPadding(0,0,0,0);
-                        button.setOnClickListener(v->reopen());
-                        return button;
-                    });
-            }else host.hideOverlay("music");
+            bubble.show(wanted);
             shortcutShown=wanted;
         } catch(RuntimeException unavailable){
             host.status("Floating shortcut unavailable. Use Quick Controls → Screensaver.",true);
@@ -283,6 +269,7 @@ public final class Stream implements KioskPlugin {
 
     @Override public synchronized void start(PluginHost h, Map<String,Object> config) {
         host=h;
+        bubble=new Bubble(h,timers,this::reopen);
         settings=new HashMap<>(config);
         cleanSettings();
         host.subscribe("player.state");
@@ -312,6 +299,7 @@ public final class Stream implements KioskPlugin {
         if(retry!=null) retry.cancel(false);
         openPanel("",0,false);
         current=null;
+        bubble.track(Collections.emptyMap(),true,0);
         syncShortcut();
         identity=speaker="";
         cardRead++;
@@ -345,6 +333,7 @@ public final class Stream implements KioskPlugin {
         host.executeCommand("getDeviceInfo",Collections.emptyMap(),(ok,info,error)->{
             synchronized(Stream.this){
                 if(stopped || !ok || !(info instanceof Map)) return;
+                bubble.measure((Map<?,?>)info);
                 Map<String,Object> next=Layout.measure((Map<?,?>)info);
                 if(!next.isEmpty() && !next.equals(layout)){
                     enqueue("layout",next);
@@ -408,9 +397,10 @@ public final class Stream implements KioskPlugin {
         current=new HashMap<>();
         for(String key:new String[]{"active","playerName","title","artist","album","durationMs","artwork"})
             current.put(key,data.get(key));
-        syncScreen();
         String id=Arrays.asList(current.get("active"),current.get("playerName"),current.get("title"),
             current.get("artist"),current.get("album"),current.get("durationMs"),current.get("artwork")).toString();
+        bubble.track(data,!id.equals(identity),System.nanoTime()/1000000);
+        syncScreen();
         // A paused local speaker can retain metadata after MA releases the queue.
         // On resuming the same song, retry any analysis missed while idle.
         if(!id.equals(identity) || (playing && !wasPlaying && !view.containsKey("points"))){
@@ -615,13 +605,13 @@ public final class Stream implements KioskPlugin {
                         int w=art.getWidth(),h=art.getHeight();
                         int[] pixels=new int[w*h];
                         art.getPixels(pixels,0,w,0,0,w,h);
-                        art.recycle();
                         String[] colors=Signal.palette(pixels);
                         Map<String,Object> palette=new HashMap<>();
                         palette.put("edge",colors[0]); palette.put("mid",colors[1]); palette.put("end",colors[2]);
                         palette.put("accent",colors[3]);
                         synchronized(Stream.this){
                             if(stopped || id!=generation) return;
+                            bubble.art(art,colors[3]);
                             if(!palette.equals(view.get("palette"))) publish(id,"palette",palette);
                             // Kiosk can report a new title before its bitmap catches up.
                             if(attempt<2 || playing) images.schedule(()->artwork(id,attempt+1),
@@ -736,5 +726,5 @@ public final class Stream implements KioskPlugin {
             });
         }
     }
-    @Override public synchronized void stop(){stopped=true;generation++;request++;timers.shutdownNow();images.shutdownNow();workers.shutdownNow();}
+    @Override public synchronized void stop(){stopped=true;syncShortcut();generation++;request++;timers.shutdownNow();images.shutdownNow();workers.shutdownNow();}
 }

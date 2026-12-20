@@ -80,7 +80,7 @@
         "animate": 300,
         "child": {
          "type": "text",
-         "text": "=data.tip.shortcut == true ? 'Double-tap the cover to exit. Tap the music note to return.' : 'Double-tap the cover to exit. Quick Controls \u2192 Screensaver to return.'",
+         "text": "=data.tip.shortcut == true ? 'Double-tap the cover to exit. Tap the floating cover to return.' : 'Double-tap the cover to exit. Quick Controls \u2192 Screensaver to return.'",
          "size": 14,
          "align": "center",
          "color": "#FFFFFF",
@@ -736,7 +736,7 @@
         "animate": 300,
         "child": {
          "type": "text",
-         "text": "=data.tip.shortcut == true ? 'Double-tap the cover to exit. Tap the music note to return.' : 'Double-tap the cover to exit. Quick Controls \u2192 Screensaver to return.'",
+         "text": "=data.tip.shortcut == true ? 'Double-tap the cover to exit. Tap the floating cover to return.' : 'Double-tap the cover to exit. Quick Controls \u2192 Screensaver to return.'",
          "size": 14,
          "align": "center",
          "color": "#FFFFFF",
