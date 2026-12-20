@@ -15,11 +15,15 @@ public class KioskMusicTest {
         var item=Map.of("media_item",track,"queue_item_id","now","duration",200,
                         "streamdetails",Map.of("provider","local","item_id","test.flac"));
         List<String> jumps=new ArrayList<>();
+        var sameRoom=new java.util.concurrent.atomic.AtomicBoolean(true);
+        var transferDuringLookup=new java.util.concurrent.atomic.AtomicBoolean(false);
         Analysis api=new Analysis(new KioskMusic((command,params,cb)->{
             Object value;
             switch(command){
                 case "players/all": value=List.of(Map.of("player_id","p","display_name","Room"));break;
-                case "player_queues/get_active_queue": value=Map.of("queue_id","q","current_index",0,"current_item",item);break;
+                case "player_queues/get_active_queue":
+                    if(transferDuringLookup.getAndSet(false)) sameRoom.set(false);
+                    value=Map.of("queue_id","q","current_index",0,"current_item",item);break;
                 case "player_queues/items": {
                     int start=(int)params.get("offset");
                     List<Object> rows=new ArrayList<>();
@@ -48,6 +52,8 @@ public class KioskMusicTest {
         assert queue.selection(List.of(""))==-1 && queue.selection(null)==-1;
         assert !queue.play(2,()->true) && jumps.isEmpty();
         int selected=queue.selection(List.of(queue.keys.get(54)));
+        transferDuringLookup.set(true);
+        assert !queue.play(selected,sameRoom::get) && !sameRoom.get() && jumps.isEmpty();
         assert selected==54 && queue.play(selected,()->true) && jumps.size()==1;
         Panel lyrics=new Panel(api,"lyrics",0);
         lyrics.load("Room","",title,"Band",0,()->true);

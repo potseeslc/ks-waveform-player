@@ -13,4 +13,6 @@ python3 tools/community_plugins.py check https://github.com/potseeslc/ks-stream-
 
 5. From the repository owner's account, open [Submit a plugin](https://github.com/jxlarrea/kiosk-satellite-plugins/issues/new?template=submit-plugin.yml) and supply the repository URL. Mark the plugin listed in the README only after approval.
 
+Before promoting beta.11, record the results of the [hardware and credential migration checks](BETA.md). Verify the host transport separately. Retire old server tokens only after checking for other clients that use them.
+
 Native queue scrolling requires Kiosk Satellite 2026.12.28. Check the host release before submitting. The optional Home Assistant waveform bridge requires a separate installation. Keep the basic timeline available for users without the bridge. Recheck Music Assistant API compatibility before each release.
