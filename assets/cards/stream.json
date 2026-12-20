@@ -16,18 +16,18 @@
            "child": {"type": "icon", "icon": "mdi:music", "size": 60, "color": "#FFFFFF"}},
           {"type": "image", "src": "=player.artwork", "visible": "=player.artwork != null",
            "width": "=config.bleed ? 530 : (config.compact ? 188 : 278)", "height": "=config.bleed ? 530 : (config.compact ? 188 : 278)",
-           "fit": "contain", "radius": 10, "align": "center"}
+           "fit": "contain", "radius": "=config.bleed ? 28 : 10", "align": "center"}
         ]
       },
       {
         "type": "column", "flex": 11, "align": "stretch", "justify": "center", "gap": "=config.bleed ? 16 : (config.compact ? 3 : 8)",
         "children": [
-          {"type": "text", "text": "=player.artist ?? player.name ?? 'Music'", "align": "center",
-           "size": "=config.bleed ? 26 : (config.compact ? 15 : 20)", "color": "#FFFFFF", "max_lines": 1},
           {"type": "text", "text": "=player.title ?? (player.active ? 'Streaming' : 'Nothing playing')",
-           "align": "center", "size": "=config.bleed ? 29 : (config.compact ? 17 : 22)", "weight": "bold", "color": "#FFFFFF", "max_lines": 1},
+           "align": "center", "size": "=config.bleed ? 36 : (config.compact ? 17 : 22)", "weight": "bold", "color": "#FFFFFF", "max_lines": 1},
+          {"type": "text", "text": "=player.artist ?? player.name ?? 'Music'", "align": "center",
+           "size": "=config.bleed ? 23 : (config.compact ? 15 : 20)", "color": "#FFFFFF", "max_lines": 1},
           {"type": "text", "text": "=player.album ?? ''", "align": "center",
-           "size": "=config.bleed ? 24 : (config.compact ? 14 : 18)", "color": "=alpha(color('#FFFFFF'), 0.77)", "max_lines": 1},
+           "size": "=config.bleed ? 22 : (config.compact ? 14 : 18)", "color": "=alpha(color('#FFFFFF'), 0.77)", "max_lines": 1},
           {"type": "row", "align": "center", "gap": 7, "children": [
             {"type": "text", "size": "=config.bleed ? 19 : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
              "text": "=player.position == null ? '' : str(floor(player.position / 60)) + ':' + pad(floor(player.position % 60), 2)"},
@@ -42,23 +42,37 @@
             {"type": "text", "size": "=config.bleed ? 19 : (config.compact ? 11 : 14)", "weight": "medium", "color": "#FFFFFF",
              "text": "=player.duration == null ? '' : '-' + str(floor(max(0,player.duration - (player.position ?? 0)) / 60)) + ':' + pad(floor(max(0,player.duration - (player.position ?? 0)) % 60), 2)"}
           ]},
-          {"type": "row", "justify": "center", "align": "center", "gap": "=config.bleed ? 32 : (config.compact ? 4 : 16)",
+          {"type": "row", "justify": "center", "align": "center", "gap": "=config.bleed ? 24 : (config.compact ? 4 : 16)",
            "children": [
              {"type": "box", "width": 48, "height": 48, "align": "center",
               "tap": {"action": "player", "command": "previous"},
               "child": {"type": "icon", "icon": "mdi:skip-previous", "color": "#FFFFFF", "size": 31}},
-             {"type": "box", "width": "=config.bleed ? 90 : (config.compact ? 52 : 68)", "height": "=config.bleed ? 90 : (config.compact ? 52 : 68)",
-              "radius": 50, "align": "center", "fill": "=alpha(color('#FFFFFF'), 0.16)",
+             {"type": "box", "width": "=config.bleed ? 62 : (config.compact ? 52 : 68)", "height": "=config.bleed ? 62 : (config.compact ? 52 : 68)",
+              "radius": 50, "align": "center", "fill": "#FFFFFF",
               "border": "=alpha(color('#FFFFFF'), 0.32)", "border_width": 1,
               "tap": {"action": "player", "command": "play_pause"},
-              "child": {"type": "icon", "icon": "=player.playing ? 'mdi:pause' : 'mdi:play'", "color": "#FFFFFF", "size": 32}},
+              "child": {"type": "icon", "icon": "=player.playing ? 'mdi:pause' : 'mdi:play'", "color": "#17171C", "size": 32}},
              {"type": "box", "width": 48, "height": 48, "align": "center",
               "tap": {"action": "player", "command": "next"},
               "child": {"type": "icon", "icon": "mdi:skip-next", "color": "#FFFFFF", "size": 31}}
            ]},
-          {"type": "slider", "visible": "=player.volume != null", "min": 0, "max": 1, "value": "=player.volume ?? 0",
-           "height": 4, "color": "#FFFFFF", "track": "=alpha(color('#FFFFFF'), 0.28)",
-           "on_change": {"action": "player", "command": "volume", "volume": "=value"}}
+          {"type": "row", "justify": "center", "align": "center", "gap": "=config.bleed ? 32 : 6", "children": [
+            {"type": "box", "width": 48, "height": 48, "align": "center",
+             "tap": {"action": "player", "command": "mute"},
+             "child": {"type": "icon", "icon": "=player.muted ? 'mdi:volume-off' : 'mdi:volume-high'", "size": 26, "color": "#FFFFFF"}},
+            {"type": "box", "visible": "=entity.attributes.shuffle != null", "width": 48, "height": 48, "align": "center",
+             "radius": 24, "fill": "=entity.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
+             "tap": {"action": "perform-action", "perform_action": "media_player.shuffle_set", "target": {"entity_id": "=config.entity"}, "data": {"shuffle": "=!entity.attributes.shuffle"}},
+             "child": {"type": "icon", "icon": "mdi:shuffle", "size": 26, "color": "#FFFFFF"}},
+            {"type": "box", "visible": "=entity.attributes.repeat != null", "width": 48, "height": 48, "align": "center",
+             "radius": 24, "fill": "=entity.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
+             "tap": {"action": "perform-action", "perform_action": "media_player.repeat_set", "target": {"entity_id": "=config.entity"},
+                     "data": {"repeat": "=entity.attributes.repeat == 'off' ? 'all' : (entity.attributes.repeat == 'all' ? 'one' : 'off')"}},
+             "child": {"type": "icon", "icon": "=entity.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'", "size": 26, "color": "#FFFFFF"}},
+            {"type": "box", "width": 48, "height": 48, "align": "center",
+             "tap": {"action": "player", "command": "now_playing"},
+             "child": {"type": "icon", "icon": "mdi:music-box-outline", "size": 26, "color": "#FFFFFF"}}
+          ]}
         ]
       }
     ]
