@@ -2,7 +2,7 @@
 
 A full-screen music player for Kiosk Satellite. The cover sets the background color and the brighter, played portion of the waveform. Tap anywhere on the waveform to jump to that point, or drag the white marker and release to seek. The same gesture works on the plain timeline before analysis finishes. Seeking requires a known track length and a configured Home Assistant player that supports seeking. Tap the cover or the lower-right button to dismiss the screensaver and open Kiosk’s standard Now Playing controls.
 
-**Private beta · 0.2.0-beta.2 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
+**Private beta · 0.2.0-beta.3 development build** · [Builds and downloads](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml)
 
 ### Echo Show 5 · compact layout
 
@@ -22,13 +22,15 @@ Private beta. The following install link is for the future public release. The p
 
 ### Start from a template
 
-For the beta.2 development build, use the **Card checks** artifact below.
+For the beta.3 development build, use the **Card checks** artifact below.
 
 1. Enable Stream Player. Keep your Kiosk speaker if it already plays the right music. Otherwise choose it under **Settings → Media Player → Player**.
 2. Choose **Start from template → Plugins → Stream Player** in the native dashboard editor. Pick small display, landscape tablet or portrait tablet.
-3. Select the matching Home Assistant speaker and apply the skin. The card uses this selection for seeking, shuffle, repeat, fallback artwork and optional waveforms. Leave advanced settings alone.
+3. Apply the skin and start music. Leave the card speaker blank to follow Kiosk automatically.
 
-Kiosk supplies Now Playing, transport controls and mute. Its [player API](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/ks-api.md#now-playing) reports a display name without a Home Assistant entity ID. When switching rooms, change both Kiosk’s player and the card speaker. A grouped player may report a different title during a transfer. The card only overlays the Home Assistant cover when its track title matches and the album names agree when both are present.
+Kiosk supplies Now Playing, transport controls and mute. Its [player API](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/ks-api.md#now-playing) reports a display name. Stream Player looks for exactly one available Music Assistant entity in Home Assistant with that name. Unavailable and unknown entries are ignored. Seeking, shuffle, repeat and fallback artwork become available when the track title matches and the speaker supports the feature.
+
+If the names differ or overlap, set **Speaker override** on the card to the corresponding Home Assistant player. This pins those controls to that entity, so clear it before changing rooms. Existing dashboards keep their saved selections. The automatic lookup needs Kiosk’s Home Assistant connection and permission to render templates. It does not change your speakers or groups.
 
 Playback controls and the normal timeline work without a Music Assistant token. Set up the optional waveform connection below for real audio peaks. The plugin reads logical display dimensions from Kiosk every ten seconds and adjusts the full-bleed card. Kiosk controls the dashboard grid independently. If its row count needs adjustment after rotation, use the manual instructions below. Compact layout caps text and control sizes for small screens.
 
@@ -38,7 +40,7 @@ Playback controls and the normal timeline work without a Music Assistant token. 
 2. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml). Extract the outer archive. Verify the versioned ZIP against the included SHA-256 file.
 3. Install and enable the inner ZIP in [Plugin Manager](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/installing-plugins.md). Select the speaker under **Settings → Media Player → Player**. For a Show playing through its own speaker, keep local Sendspin selected. For a companion tablet, select the speaker it follows.
 4. Create a dedicated native dashboard with one column, zero margins and the **Stream Player Full Bleed** skin. Apply the skin only to this dashboard. It removes the outer rounded mask that can leave white corners.
-5. Choose **Add card → Controls → Stream Player** and select the matching **Speaker**. Enable **Full bleed** and start with the matching layout below.
+5. Choose **Add card → Controls → Stream Player** and leave **Speaker override** blank for automatic matching. Enable **Full bleed** and start with the matching layout below.
 
 | Tested display | Card columns × rows | Compact layout |
 | --- | --- | --- |
@@ -47,12 +49,16 @@ Playback controls and the normal timeline work without a Music Assistant token. 
 
 Kiosk’s display scaling affects row height. If you see a strip underneath the player, increase the row count by one. Leave **Full bleed** off for an ordinary card embedded alongside other controls.
 
+## Real waveforms
+
+Choose one connection. The Home Assistant bridge reuses your login across kiosks. [Direct Music Assistant access](#permissions-and-alternative-connection) skips the bridge and requires a server URL and token per kiosk. Kiosk’s [permitted Music Assistant commands](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/music-assistant.md#run-commands) currently exclude `audio_analysis/wave_form`, so the plugin cannot use Kiosk's stored token for that request.
+
 ## Connect the waveform through Home Assistant
 Extract the optional `ha-waveform-bridge.zip` on your computer. Copy `custom_components/ks_stream_player` into Home Assistant's `config/custom_components/`, restart Core, and add **KS Stream Player** in Devices & services. The existing Music Assistant integration must be configured. No additional credentials are needed.
 
 The response-only action `ks_stream_player.get_waveform` accepts a Music Assistant media player entity ID in `entity_id`. It checks entity read permission, uses the player's active queue (including a group queue), and returns the current track's title, first artist, duration and normalized RMS bins. Missing analysis returns empty bins. It depends on Home Assistant's Music Assistant runtime client and exposes no generic command proxy. Remove the config entry to unregister the action.
 
-Install the bridge once per Home Assistant instance. The plugin reads the [card settings](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#read-what-the-cards-are-set-to) on startup and after edits. Multiple cards can share a speaker. If they point to different speakers the plugin shows a plain timeline unless you set an override. After adding the bridge, restart the plugin to clear its ten-minute missing-service cooldown.
+Install the bridge once per Home Assistant instance. The plugin reads the [card settings](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#read-what-the-cards-are-set-to) on startup and after edits. Multiple cards can share a speaker. When there is no single configured card speaker, automatic waveform lookup follows Kiosk’s uniquely matched Music Assistant speaker. After adding the bridge, restart the plugin to clear its ten-minute missing-service cooldown.
 
 **Upgrading** — Existing waveform overrides remain active. To follow the card automatically, open **Show advanced waveform settings** and clear **Waveform speaker override**. Leave the server and token blank. Hiding the settings preserves their values.
 
@@ -83,7 +89,7 @@ For optional direct access only, enable **Show advanced waveform settings**, lea
 
 - **Music Assistant base URL** such as `https://music.example.org`. Use the server root with a trusted certificate, without /api. Redirects are refused. HTTP requires the private IPv4 opt-in and sends the token unencrypted. Use the least privileged account available. Guest users cannot create lasting tokens.
 - **Music Assistant read token** in the masked secret field. Use a dedicated account or token with queue read access to the target player and permission to read audio analysis. The plugin sends this credential to the configured server. Clear the token before switching servers. Never commit it.
-- **Music Assistant player ID** for the speaker the card follows. Leave blank only for local Sendspin auto-detection. A companion tablet may need its speaker's explicit ID.
+- **Music Assistant player ID** for the speaker the card follows. Leave blank for the automatically matched speaker’s active queue, including groups. Without that match the fallback is local Sendspin. Set the ID explicitly when following an unmatched remote speaker.
 
 In direct mode the plugin reads `player_queues/get_active_queue`, checks the current track against Kiosk and passes the stream's provider and item ID to [Music Assistant's waveform command](https://github.com/music-assistant/frontend/blob/main/src/composables/useActiveTrackWaveform.ts). It combines adjacent RMS bins into a mirrored envelope. Missing analysis, mismatched metadata, unsupported sources and unavailable connections leave a simple progress line. The played section of the waveform follows the cover palette. Tap or drag to seek on supported players.
 

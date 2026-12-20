@@ -2,6 +2,14 @@ package stream;
 import java.util.*;
 public class SignalTest {
     public static void main(String[] args) {
+        var choice=Speaker.parse(Map.of("result",List.of("media_player.den","group")));
+        assert choice.entity.equals("media_player.den") && choice.queue.equals("group");
+        assert Speaker.parse(Map.of("result",List.of())).entity.isEmpty();
+        assert Speaker.parse(Map.of("result",List.of("light.den","group"))).entity.isEmpty();
+        assert Speaker.parse(null).entity.isEmpty();
+        String hostile="TV {{ 1 + 2 }}";
+        assert !Speaker.request(hostile).get("template").toString().contains(hostile);
+        assert Speaker.request(hostile).get("variables").equals(Map.of("speaker_name",hostile));
         var a=Map.of("entity","media_player.office");
         var b=Map.of("entity","media_player.den");
         for(var rows:List.of(List.of(a),List.of(a,a),List.of(Map.of(),a)))

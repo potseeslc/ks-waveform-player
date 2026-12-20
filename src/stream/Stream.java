@@ -18,6 +18,36 @@ public final class Stream implements KioskPlugin {
     private int events, cardRead;
     private String speaker="";
     private long bridgeRetryAt;
+    private String followed="", subscription="";
+    private int sequence;
+    private Speaker auto=Speaker.EMPTY;
+
+    private void follow(String name){
+        if(name.equals(followed)) return;
+        if(!subscription.isEmpty()) host.haUnsubscribe(subscription);
+        followed=name;
+        auto=Speaker.EMPTY;
+        subscription="";
+        if(name.isEmpty()) return;
+        String key="speaker"+(++sequence);
+        subscription=key;
+        host.haSubscribe(key,Speaker.request(name),(ok,data,error)->{
+            synchronized(Stream.this){
+                if(!stopped && !ok && key.equals(subscription)){
+                    followed="";
+                    host.status("Select a speaker on the card if automatic lookup is unavailable",false);
+                }
+            }
+        });
+    }
+    private void resolved(Map<?,?> data){
+        Speaker next=Speaker.parse(data.get("event"));
+        if("ended".equals(data.get("type"))) followed="";
+        if(!auto.entity.equals(next.entity) || !auto.queue.equals(next.queue)){
+            auto=next;
+            if(current!=null) refresh();
+        }
+    }
 
     private synchronized void readSpeaker(int attempt){
         if(stopped) return;
@@ -26,9 +56,9 @@ public final class Stream implements KioskPlugin {
             synchronized(Stream.this){
                 if(stopped || request!=cardRead) return;
                 String next=ok ? Signal.cardSpeaker(data) : "";
-                String previous=Signal.waveformSource(settings,speaker);
+                String previous=speaker;
                 speaker=next;
-                if(current!=null && !previous.equals(Signal.waveformSource(settings,next))) refresh();
+                if(current!=null && !previous.equals(next)) refresh();
                 if(!ok && attempt<2) workers.schedule(()->{
                     synchronized(Stream.this){
                         if(request==cardRead) readSpeaker(attempt+1);
@@ -125,6 +155,8 @@ public final class Stream implements KioskPlugin {
         }
     }
     @Override public synchronized void onEvent(String event,Map<String,Object> data){
+        if(stopped) return;
+        if(!subscription.isEmpty() && event.equals("ks.ha.subscription."+subscription)) resolved(data);
         if(event.equals("ks.cards.settings")) readSpeaker(0);
         if(event.equals("ks.player.state")) {events++; update(data);}
         if(event.equals("ks.sendspin.player")) local(data);
@@ -157,14 +189,26 @@ public final class Stream implements KioskPlugin {
         if(retry!=null){retry.cancel(false);retry=null;}
         view.clear();
         String title=text(current,"title"), artist=text(current,"artist");
+        String name=text(current,"playerName");
+        follow(Boolean.TRUE.equals(current.get("active")) ? name : "");
+        if(!auto.entity.isEmpty()){
+            view.put("speaker",auto.entity);
+            view.put("name",name);
+        }
         publish(id,"title",title);
         if(!Boolean.TRUE.equals(current.get("active"))) return;
         if(Boolean.TRUE.equals(current.get("artwork"))) artwork(id,0);
         String url=text(settings,"server"), token=text(settings,"token");
-        String player=text(settings,"playerId").isEmpty()?localId:text(settings,"playerId");
+        String player=text(settings,"playerId");
+        if(player.isEmpty()){
+            // A group can own the queue while the selected endpoint remains a member.
+            boolean same=speaker.isEmpty() || speaker.equals(auto.entity);
+            player=same && !auto.queue.isEmpty() ? auto.queue : localId;
+        }
+        final String queue=player;
         Object duration=current.get("durationMs");
         long ms=duration instanceof Number?((Number)duration).longValue():0;
-        String entity=Signal.waveformSource(settings,speaker);
+        String entity=Signal.waveformSource(settings,speaker.isEmpty()?auto.entity:speaker);
         if(!entity.isEmpty() && !title.isEmpty()){
             if(System.nanoTime()<bridgeRetryAt && text(settings,"waveformEntity").isEmpty()) return;
             host.status("Checking track waveform",false);
@@ -176,7 +220,7 @@ public final class Stream implements KioskPlugin {
         workers.execute(()->{
             try {
                 Analysis api=new Analysis(url,token,localHttp);
-                load(api,id,player,title,artist,ms,0);
+                load(api,id,queue,title,artist,ms,0);
             } catch(Exception invalid){ publish(id,"status","Check HTTPS address"); }
         });
     }

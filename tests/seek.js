@@ -11,9 +11,10 @@ const {drag} = hit;
 assert.deepEqual([hit.x,hit.y,hit.w,hit.h], [0,0,...view_box]);
 assert.equal(drag.axis, 'x');
 assert.equal(drag.on_change.perform_action, 'media_player.media_seek');
-assert.equal(drag.on_change.target.entity_id, '=config.entity');
+assert.equal(drag.on_change.target.entity_id, '=target_id');
 const player = {active:true, duration:240, progress:0.4};
-const entity = {attributes:{supported_features: 3}};
+const source = {attributes:{supported_features: 3}};
+const target_id = "media_player.test";
 const config = {entity:'media_player.test'};
 const clamp = (v,a,b) => Math.max(a,Math.min(v,b));
 const {max,floor} = Math;
@@ -28,9 +29,9 @@ for (const [touch,seconds] of [[0,0],[250,60],[500,120],[750,180],[1000,239]]) {
   assert.equal(run(drag.on_change.data.seek_position,touch),seconds);
   assert.equal(run(line.x2,touch),480*touch/1000);
 }
-entity.attributes.supported_features=1;
+source.attributes.supported_features=1;
 assert.ok(!run(hit.visible));
-entity.attributes.supported_features=2;
+source.attributes.supported_features=2;
 player.duration=null;
 assert.ok(!run(hit.visible));
 
@@ -45,10 +46,31 @@ for (const layout of card.child.children) {
   assert.deepEqual(taps.map(t => t.command || t.perform_action || t.navigation_path),
     ['ks://plugin/ks-stream-player/details','previous','play_pause','next','mute',
      'media_player.shuffle_set','media_player.repeat_set','ks://plugin/ks-stream-player/details']);
-  const entity = {attributes: {shuffle:false,repeat:'off'}};
+  const source = {attributes: {shuffle:false,repeat:'off'}};
   assert.equal(eval(taps[5].data.shuffle.slice(1)),true);
   for (const expected of ['all','one','off']) {
-    entity.attributes.repeat=eval(taps[6].data.repeat.slice(1));
-    assert.equal(entity.attributes.repeat,expected);
+    source.attributes.repeat=eval(taps[6].data.repeat.slice(1));
+    assert.equal(source.attributes.repeat,expected);
   }
 }
+
+// Exercise the exact automatic card bindings during transfers and stale updates.
+function resolve(config, player, stream, title) {
+  const data={stream};
+  const attr=(id,key)=>key==='media_title'?title:null;
+  const entity=id=>({id});
+  const manual=eval(card.let.manual.slice(1));
+  const candidate=eval(card.let.candidate.slice(1));
+  const target_id=eval(card.let.target_id.slice(1));
+  return eval(card.let.source.slice(1))?.id ?? null;
+}
+const playing={active:true,name:'Den',title:'Hello'};
+const stream={name:'Den',title:'Hello',speaker:'media_player.den'};
+assert.equal(resolve({},playing,stream,'Hello'),stream.speaker);
+assert.equal(resolve({entity:''},playing,stream,'Hello'),stream.speaker);
+assert.equal(resolve({},playing,stream,'Previous'),null);
+assert.equal(resolve({},playing,{},'Hello'),null);
+assert.equal(resolve({}, {...playing,name:'Kitchen'},stream,'Hello'),null);
+assert.equal(resolve({}, {...playing,active:false},stream,'Hello'),null);
+assert.equal(resolve({}, {...playing,title:'New'},stream,'New'),null);
+assert.equal(resolve(config,playing,stream,'Hello'),config.entity);

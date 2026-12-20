@@ -12,7 +12,7 @@ class LayoutTest(unittest.TestCase):
             icon,native,proxy=layout['children'][0]['children']
             self.assertNotIn('visible',icon)
             self.assertEqual(proxy["fit"],"cover")
-            self.assertEqual(proxy['src'],'=entity.attributes.entity_picture')
+            self.assertEqual(proxy['src'],'=source.attributes.entity_picture')
             self.assertIn('media_title == player.title',proxy['visible'])
             self.assertEqual(native['src'],'=player.artwork')
             self.assertEqual(proxy['height'],native['width'])
@@ -22,6 +22,6 @@ class LayoutTest(unittest.TestCase):
         for tile in manifest['dashboard']['templates']:
             template=json.loads((root/'assets'/tile['template']).read_text())
             card=template['views'][0]['sections'][0]['cards'][0]
-            self.assertEqual(card['entity'],'@speaker.0')
-            self.assertEqual(template['slots']['speaker']['domain'],'media_player')
+            self.assertNotIn('entity',card)
+            self.assertEqual(template['slots'],{})
             self.assertTrue(card['bleed'])

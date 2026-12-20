@@ -1,13 +1,6 @@
 {
   "icon": "mdi:music-box",
-  "slots": {
-    "speaker": {
-      "domain": "media_player",
-      "prefer": [
-        "playing"
-      ]
-    }
-  },
+  "slots": {},
   "screen": [
     1138,
     711
@@ -28,7 +21,6 @@
           "cards": [
             {
               "type": "plugin:ks-stream-player/stream",
-              "entity": "@speaker.0",
               "bleed": true,
               "grid_options": {
                 "columns": 12,

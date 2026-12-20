@@ -1,5 +1,11 @@
 {
   "type": "box",
+  "let": {
+    "manual": "=config.entity != null && config.entity != ''",
+    "candidate": "=manual ? config.entity : (player.active && player.name == data.stream.name && player.title == data.stream.title ? data.stream.speaker : null)",
+    "target_id": "=manual || (candidate != null && player.title != null && attr(candidate, 'media_title') == player.title) ? candidate : null",
+    "source": "=target_id != null ? entity(target_id) : null"
+  },
   "radius": "=config.bleed ? 0 : 20",
   "padding": "=config.compact ? 10 : 20",
   "fill": {
@@ -52,8 +58,8 @@
               },
               {
                 "type": "image",
-                "src": "=entity.attributes.entity_picture",
-                "visible": "=entity.attributes.entity_picture != null && player.title != null && entity.attributes.media_title == player.title && (player.album == null || entity.attributes.media_album_name == null || entity.attributes.media_album_name == player.album)",
+                "src": "=source.attributes.entity_picture",
+                "visible": "=source.attributes.entity_picture != null && player.title != null && source.attributes.media_title == player.title && (player.album == null || source.attributes.media_album_name == null || source.attributes.media_album_name == player.album)",
                 "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "fit": "cover",
@@ -180,7 +186,7 @@
                         "y": 0,
                         "w": 480,
                         "h": 80,
-                        "visible": "=player.active && (player.duration ?? 0) > 0 && config.entity != null && (entity.attributes.supported_features ?? 0) % 4 >= 2",
+                        "visible": "=player.active && (player.duration ?? 0) > 0 && target_id != null && (source.attributes.supported_features ?? 0) % 4 >= 2",
                         "drag": {
                           "axis": "x",
                           "min": 0,
@@ -190,7 +196,7 @@
                             "action": "perform-action",
                             "perform_action": "media_player.media_seek",
                             "target": {
-                              "entity_id": "=config.entity"
+                              "entity_id": "=target_id"
                             },
                             "data": {
                               "seek_position": "=clamp(floor(player.duration * value / 1000), 0, max(0, floor(player.duration) - 1))"
@@ -293,20 +299,20 @@
                   },
                   {
                     "type": "box",
-                    "visible": "=entity.attributes.shuffle != null",
+                    "visible": "=source.attributes.shuffle != null",
                     "width": 48,
                     "height": 48,
                     "align": "center",
                     "radius": 24,
-                    "fill": "=entity.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
+                    "fill": "=source.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
                     "tap": {
                       "action": "perform-action",
                       "perform_action": "media_player.shuffle_set",
                       "target": {
-                        "entity_id": "=config.entity"
+                        "entity_id": "=target_id"
                       },
                       "data": {
-                        "shuffle": "=!entity.attributes.shuffle"
+                        "shuffle": "=!source.attributes.shuffle"
                       }
                     },
                     "child": {
@@ -318,25 +324,25 @@
                   },
                   {
                     "type": "box",
-                    "visible": "=entity.attributes.repeat != null",
+                    "visible": "=source.attributes.repeat != null",
                     "width": 48,
                     "height": 48,
                     "align": "center",
                     "radius": 24,
-                    "fill": "=entity.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
+                    "fill": "=source.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
                     "tap": {
                       "action": "perform-action",
                       "perform_action": "media_player.repeat_set",
                       "target": {
-                        "entity_id": "=config.entity"
+                        "entity_id": "=target_id"
                       },
                       "data": {
-                        "repeat": "=entity.attributes.repeat == 'off' ? 'all' : (entity.attributes.repeat == 'all' ? 'one' : 'off')"
+                        "repeat": "=source.attributes.repeat == 'off' ? 'all' : (source.attributes.repeat == 'all' ? 'one' : 'off')"
                       }
                     },
                     "child": {
                       "type": "icon",
-                      "icon": "=entity.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'",
+                      "icon": "=source.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'",
                       "size": 26,
                       "color": "#FFFFFF"
                     }
@@ -399,8 +405,8 @@
               },
               {
                 "type": "image",
-                "src": "=entity.attributes.entity_picture",
-                "visible": "=entity.attributes.entity_picture != null && player.title != null && entity.attributes.media_title == player.title && (player.album == null || entity.attributes.media_album_name == null || entity.attributes.media_album_name == player.album)",
+                "src": "=source.attributes.entity_picture",
+                "visible": "=source.attributes.entity_picture != null && player.title != null && source.attributes.media_title == player.title && (player.album == null || source.attributes.media_album_name == null || source.attributes.media_album_name == player.album)",
                 "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "fit": "cover",
@@ -527,7 +533,7 @@
                         "y": 0,
                         "w": 480,
                         "h": 80,
-                        "visible": "=player.active && (player.duration ?? 0) > 0 && config.entity != null && (entity.attributes.supported_features ?? 0) % 4 >= 2",
+                        "visible": "=player.active && (player.duration ?? 0) > 0 && target_id != null && (source.attributes.supported_features ?? 0) % 4 >= 2",
                         "drag": {
                           "axis": "x",
                           "min": 0,
@@ -537,7 +543,7 @@
                             "action": "perform-action",
                             "perform_action": "media_player.media_seek",
                             "target": {
-                              "entity_id": "=config.entity"
+                              "entity_id": "=target_id"
                             },
                             "data": {
                               "seek_position": "=clamp(floor(player.duration * value / 1000), 0, max(0, floor(player.duration) - 1))"
@@ -640,20 +646,20 @@
                   },
                   {
                     "type": "box",
-                    "visible": "=entity.attributes.shuffle != null",
+                    "visible": "=source.attributes.shuffle != null",
                     "width": 48,
                     "height": 48,
                     "align": "center",
                     "radius": 24,
-                    "fill": "=entity.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
+                    "fill": "=source.attributes.shuffle ? alpha(color('#FFFFFF'), 0.24) : alpha(color('#FFFFFF'), 0)",
                     "tap": {
                       "action": "perform-action",
                       "perform_action": "media_player.shuffle_set",
                       "target": {
-                        "entity_id": "=config.entity"
+                        "entity_id": "=target_id"
                       },
                       "data": {
-                        "shuffle": "=!entity.attributes.shuffle"
+                        "shuffle": "=!source.attributes.shuffle"
                       }
                     },
                     "child": {
@@ -665,25 +671,25 @@
                   },
                   {
                     "type": "box",
-                    "visible": "=entity.attributes.repeat != null",
+                    "visible": "=source.attributes.repeat != null",
                     "width": 48,
                     "height": 48,
                     "align": "center",
                     "radius": 24,
-                    "fill": "=entity.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
+                    "fill": "=source.attributes.repeat == 'off' ? alpha(color('#FFFFFF'), 0) : alpha(color('#FFFFFF'), 0.24)",
                     "tap": {
                       "action": "perform-action",
                       "perform_action": "media_player.repeat_set",
                       "target": {
-                        "entity_id": "=config.entity"
+                        "entity_id": "=target_id"
                       },
                       "data": {
-                        "repeat": "=entity.attributes.repeat == 'off' ? 'all' : (entity.attributes.repeat == 'all' ? 'one' : 'off')"
+                        "repeat": "=source.attributes.repeat == 'off' ? 'all' : (source.attributes.repeat == 'all' ? 'one' : 'off')"
                       }
                     },
                     "child": {
                       "type": "icon",
-                      "icon": "=entity.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'",
+                      "icon": "=source.attributes.repeat == 'one' ? 'mdi:repeat-once' : 'mdi:repeat'",
                       "size": 26,
                       "color": "#FFFFFF"
                     }
