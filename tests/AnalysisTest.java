@@ -7,6 +7,7 @@ import java.util.*;
 import org.json.JSONObject;
 
 public class AnalysisTest {
+    static volatile boolean radio;
     static volatile int code=200;
     static volatile String list, bins="[0,0.8,0.4]";
     static final String one="{\"display_name\":\"Room\",\"player_id\":\"a\"}";
@@ -46,6 +47,7 @@ public class AnalysisTest {
                     case "audio_analysis/wave_form" -> bins;
                     default -> throw new AssertionError(cmd);
                 };
+                if(radio) response=response.replace("\"track\"","\"radio\"");
                 byte[] bytes=response.getBytes(StandardCharsets.UTF_8);
                 exchange.sendResponseHeaders(code,bytes.length);
                 exchange.getResponseBody().write(bytes);
@@ -73,13 +75,24 @@ public class AnalysisTest {
             list="["+one+","+one.replace("\"a\"","\"b\"")+"]";
             assert api.resolve("Room","").isEmpty();
             assert api.resolve("Room","b").equals("b");
-            assert api.fetch("a","Other","Band",180000).isEmpty();
-            assert api.fetch("a","Song (Live)","Band",180000).isEmpty();
-            assert api.fetch("a","Song (Remastered 2012)","Other",180000).isEmpty();
-            assert api.fetch("a","Song (Remastered 2012)","Band",190000).isEmpty();
+            assert api.fetch("a","Other","Band",180000,()->true).isEmpty();
+            assert api.fetch("a","Song (Live)","Band",180000,()->true).isEmpty();
+            assert api.fetch("a","Song (Remastered 2012)","Other",180000,()->true).isEmpty();
+            assert api.fetch("a","Song (Remastered 2012)","Band",190000,()->true).isEmpty();
+            int checkpoint=calls.size();
+            assert api.fetch("a","Song","Band",180000,()->calls.size()==checkpoint).isEmpty();
+            assert calls.size()==checkpoint+1;
             assert !calls.contains("audio_analysis/wave_form");
-            assert !api.fetch("a","Song (Remastered 2012)","Band",180000).isEmpty();
-            assert !api.fetch("a","Song","Band",180000).isEmpty();
+            radio=true;
+            for(String mode:List.of("queue","lyrics")){
+                Panel live=new Panel(api,mode,0);
+                live.load("Room","a","Song","Band",0,()->true);
+                assert live.data.get("note").toString().contains("live radio");
+                assert live.ids.isEmpty();
+            }
+            radio=false;
+            assert !api.fetch("a","Song (Remastered 2012)","Band",180000,()->true).isEmpty();
+            assert !api.fetch("a","Song","Band",180000,()->true).isEmpty();
             Panel queue=new Panel(api,"queue",0);
             queue.load("Room","a","Song","Band",0,()->true);
             assert queue.ids.equals(List.of("next"));
@@ -111,7 +124,7 @@ public class AnalysisTest {
             wrong.load("Room","a","Song","Band",190000,()->true);
             assert wrong.ids.isEmpty();
             bins="null";
-            assert api.fetch("a","Song","Band",180000).isEmpty();
+            assert api.fetch("a","Song","Band",180000,()->true).isEmpty();
             for(int denied:List.of(401,403)){
                 code=denied;
                 try { api.resolve("Room",""); throw new AssertionError(); }

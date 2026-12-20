@@ -81,7 +81,7 @@ def render():
     for block in tall["children"]:
         block.pop("flex")
     tall["children"][0]["align"] = "center"
-    card["child"] = {"type":"stack", "children":[wide,tall]}
+    card["child"] = {"type":"stack", "visible":"=data.stream.allowed == true", "children":[wide,tall]}
     return json.dumps(card, indent=1) + "\n"
 
 if __name__ == "__main__":

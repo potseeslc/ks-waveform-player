@@ -29,6 +29,11 @@ final class Panel {
         JSONObject i=q.optJSONObject("current_item");
         JSONObject track=i==null?null:i.optJSONObject("media_item");
         if(i==null){data.put("note","Nothing playing");return;}
+        if(track!=null && "radio".equals(track.optString("media_type"))){
+            data.put("note","queue".equals(data.get("mode"))
+                ? "Up next isn’t available for live radio." : "Lyrics aren’t available for live radio.");
+            return;
+        }
         if(!Analysis.matchesItem(i,title,artist,duration)){
             data.put("note","Track changed. Tap to refresh.");return;
         }

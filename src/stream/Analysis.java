@@ -3,6 +3,7 @@ package stream;
 import java.io.*;
 import java.net.*;
 import java.util.*;
+import java.util.function.BooleanSupplier;
 import org.json.*;
 
 final class Analysis {
@@ -122,13 +123,16 @@ final class Analysis {
         return duration<=0 || durationMs<=0 || Math.abs(duration*1000-durationMs)<=3000;
     }
 
-    List<Integer> fetch(String player, String title, String artist, long durationMs) throws Exception {
+    List<Integer> fetch(String player, String title, String artist, long durationMs, BooleanSupplier valid) throws Exception {
+        if(!valid.getAsBoolean()) return Collections.emptyList();
         Object queue=call("player_queues/get_active_queue",new JSONObject().put("player_id",player));
         if (!(queue instanceof JSONObject)) return Collections.emptyList();
         JSONObject item=((JSONObject)queue).optJSONObject("current_item");
         if (item==null) return Collections.emptyList();
         JSONObject details=item.optJSONObject("streamdetails");
         if(details==null || !matchesItem(item,title,artist,durationMs)) return Collections.emptyList();
+        // The connection or profile may have changed during the queue request.
+        if(!valid.getAsBoolean()) return Collections.emptyList();
         Object raw=call("audio_analysis/wave_form",new JSONObject()
             .put("item_id",details.getString("item_id"))
             .put("provider_instance_id_or_domain",details.getString("provider")));

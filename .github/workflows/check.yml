@@ -36,6 +36,10 @@ jobs:
           java -ea -cp "$RUNNER_TEMP:$RUNNER_TEMP/json.jar" stream.AnalysisTest
           java -ea -cp "$RUNNER_TEMP:$RUNNER_TEMP/json.jar" stream.KioskMusicTest
           python3 build.py sdk
+          platform=$(find "$ANDROID_HOME/platforms" -name android.jar | sort -V | tail -1)
+          cp="$RUNNER_TEMP:$RUNNER_TEMP/json.jar:dist/kiosk-plugin-sdk-1.jar:$platform"
+          javac -cp "$cp" -d "$RUNNER_TEMP" src/stream/*.java tests/StreamTest.java
+          java -ea -cp "$cp" stream.StreamTest
           zip -q dist/ha-waveform-bridge.zip $(git ls-files custom_components/ks_stream_player) LICENSE
           (cd dist && sha256sum ha-waveform-bridge.zip > ha-waveform-bridge.zip.sha256)
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4

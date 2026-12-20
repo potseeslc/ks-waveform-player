@@ -45,7 +45,7 @@ public class KioskMusicTest {
             cb.done(true,value,null);
         }));
         String title="Song (Remastered 2012)";
-        assert api.fetch("p",title,"Band",200000).size()==240*4;
+        assert api.fetch("p",title,"Band",200000,()->true).size()==240*4;
         Panel queue=new Panel(api,"queue",0);
         queue.load("Room","",title,"Band",0,()->true);
         assert queue.ids.size()==55 && queue.selection(List.of("stale"))==-1;
@@ -65,7 +65,7 @@ public class KioskMusicTest {
                 else cb.done(false,Map.of("code",code),code+": private details");
             }));
             try {
-                assert legacy.fetch("p",title,"Band",200000).isEmpty();
+                assert legacy.fetch("p",title,"Band",200000,()->true).isEmpty();
                 assert code.equals("missing");
             } catch(KioskMusic.Failure e){assert code.equals(e.code) && !e.hint().contains("private");}
         }

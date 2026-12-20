@@ -6,7 +6,7 @@
  "let": {
   "manual": "=config.entity != null && config.entity != ''",
   "candidate": "=manual ? config.entity : (player.active && player.name == data.stream.name && player.title == data.stream.title ? data.stream.speaker : null)",
-  "target_id": "=manual || (candidate != null && player.title != null && attr(candidate, 'media_title') == player.title) ? candidate : null",
+  "target_id": "=data.stream.allowed == true && player.active && candidate != null && player.title != null && player.title != '' && attr(candidate, 'media_title') == player.title && (player.artist == null || attr(candidate, 'media_artist') == null || attr(candidate, 'media_artist') == player.artist) ? candidate : null",
   "source": "=target_id != null ? entity(target_id) : null"
  },
  "radius": "=config.bleed ? 0 : 20",
@@ -24,6 +24,7 @@
  },
  "child": {
   "type": "stack",
+  "visible": "=data.stream.allowed == true",
   "children": [
    {
     "type": "row",

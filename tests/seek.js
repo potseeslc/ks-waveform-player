@@ -55,9 +55,9 @@ for (const layout of card.child.children) {
 }
 
 // Exercise the exact automatic card bindings during transfers and stale updates.
-function resolve(config, player, stream, title) {
+function resolve(config, player, stream, title, artist=null) {
   const data={stream};
-  const attr=(id,key)=>key==='media_title'?title:null;
+  const attr=(id,key)=>key==='media_title'?title:artist;
   const entity=id=>({id});
   const manual=eval(card.let.manual.slice(1));
   const candidate=eval(card.let.candidate.slice(1));
@@ -65,7 +65,7 @@ function resolve(config, player, stream, title) {
   return eval(card.let.source.slice(1))?.id ?? null;
 }
 const playing={active:true,name:'Den',title:'Hello'};
-const stream={name:'Den',title:'Hello',speaker:'media_player.den'};
+const stream={allowed:true,name:'Den',title:'Hello',speaker:'media_player.den'};
 assert.equal(resolve({},playing,stream,'Hello'),stream.speaker);
 assert.equal(resolve({entity:''},playing,stream,'Hello'),stream.speaker);
 assert.equal(resolve({},playing,stream,'Previous'),null);
@@ -74,6 +74,13 @@ assert.equal(resolve({}, {...playing,name:'Kitchen'},stream,'Hello'),null);
 assert.equal(resolve({}, {...playing,active:false},stream,'Hello'),null);
 assert.equal(resolve({}, {...playing,title:'New'},stream,'New'),null);
 assert.equal(resolve(config,playing,stream,'Hello'),config.entity);
+
+assert.equal(resolve(config,playing,stream,'Previous'),null);
+assert.equal(resolve(config,{...playing,artist:'A'},stream,'Hello','B'),null);
+assert.equal(resolve(config,{...playing,active:false},stream,'Hello'),null);
+assert.equal(resolve(config,{...playing,title:''},stream,''),null);
+assert.equal(resolve(config,playing,{...stream,allowed:false},'Hello'),null);
+assert.equal(card.child.visible,'=data.stream.allowed == true');
 
 // Counter widths depend on duration and scale only, including minute boundaries.
 for(const layout of card.child.children) {

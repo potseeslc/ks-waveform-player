@@ -4,7 +4,7 @@ I built this so I could see what was playing and pick the next song without gett
 
 ![Landscape tablet showing the cover and a pink waveform for Loss Aversion](docs/images/tablet.jpg)
 
-**Private beta · 0.2.0-beta.11**
+**Private beta · 0.2.0-beta.12**
 
 This build needs [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) or later on Android 7 or newer. If you’re running an older version of Kiosk, stay on beta.9. Both photos show the previous build. Queue scrolling and waveform access through Kiosk still need testing on hardware.
 
@@ -12,8 +12,8 @@ This build needs [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-
 
 ### Manual
 
-1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml) for beta.11. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
-2. In Kiosk Satellite, open **Settings → Plugin Manager** and turn on **Enable Plugins**. Install `ks-stream-player-0.2.0-beta.11.zip`, review the permissions and enable the plugin. Leave `ha-waveform-bridge.zip` alone for this setup.
+1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml) for beta.12. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
+2. In Kiosk Satellite, open **Settings → Plugin Manager** and turn on **Enable Plugins**. Install `ks-stream-player-0.2.0-beta.12.zip`, review the permissions and enable the plugin. Leave `ha-waveform-bridge.zip` alone for this setup.
 3. Connect Music Assistant under **Settings → Media Player → Music Assistant**. Under **Player**, pick the speaker this screen should follow. On an Echo Show playing through its own speaker, keep local Sendspin selected.
 4. In the native dashboard editor, choose **Start from template → Plugins → Stream Player**. Pick **Small display**, **Landscape tablet** or **Portrait tablet**. Apply the included skin and leave **Speaker override** blank.
 5. Play a song on that speaker. Check that the title matches, then open **Up next**. If you’re upgrading from a direct connection, [check your saved settings](docs/SETUP.md#choose-a-connection) before removing a token.
@@ -41,11 +41,13 @@ The plugin is still private. The button below will work once a public release is
 | What you see | What to check |
 | --- | --- |
 | A line instead of a waveform | Check **Enable waveforms** and Music Assistant 2.10 or later. The shape comes from Music Assistant’s audio analysis. If the track hasn’t been analyzed or the metadata doesn’t match, the player keeps the line and checks again during playback. |
-| The right song, but no seek, shuffle or repeat | Check that Home Assistant has one available Music Assistant player with the same name as Kiosk’s speaker. If there’s a tie, set **Speaker override** to the correct `media_player` entity. The card also checks the title and player capabilities. |
+| The right song, but no seek, shuffle or repeat | Check that Home Assistant has one available Music Assistant player with the same name as Kiosk’s speaker. If there’s a tie, set **Speaker override** to the correct `media_player` entity. Even with an override, the card checks the title, artist when available and player capabilities. If two rooms are playing the same song, double-check the override before switching rooms. |
 | Empty queue or lyrics | Check **Connection** and the selected Music Assistant player. The optional Home Assistant bridge only supplies waveforms. Turning off waveforms still leaves both panels available with a Kiosk or direct connection. |
 | White corners or a gap below the card | Apply **Stream Player Full Bleed** to the player dashboard and check the [grid sizes](docs/SETUP.md#fit-the-card-to-an-existing-dashboard). |
 
 ## Connections and permissions
+
+Switching Kiosk profiles closes the queue and lyrics. The card stays hidden if the new profile lacks media access. A direct login belongs to the device. Use **Kiosk Satellite** for individual Music Assistant accounts on a shared screen.
 
 On a fresh install, **Automatic** uses Kiosk’s Music Assistant login. Kiosk handles the token. The plugin requests player and queue information, track metadata, lyrics and waveform data from your Music Assistant server. Tapping a queue row sends a command to play that item.
 

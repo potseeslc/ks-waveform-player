@@ -44,7 +44,7 @@ public final class Stream implements KioskPlugin {
     private Speaker auto=Speaker.EMPTY;
 
     private void follow(String name){
-        if(name.equals(followed)) return;
+        if(name.equals(followed) && !(name.isEmpty() && !subscription.isEmpty())) return;
         if(!subscription.isEmpty()) host.haUnsubscribe(subscription);
         followed=name;
         auto=Speaker.EMPTY;
@@ -71,7 +71,7 @@ public final class Stream implements KioskPlugin {
     }
 
     private synchronized void readSpeaker(int attempt){
-        if(stopped) return;
+        if(stopped || !mediaAllowed) return;
         int request=++cardRead;
         host.executeCommand("getCardSettings",Collections.emptyMap(),(ok,data,error)->{
             synchronized(Stream.this){
@@ -88,34 +88,77 @@ public final class Stream implements KioskPlugin {
             }
         });
     }
-    private boolean playing, holding;
-    private ScheduledFuture<?> release, retry;
+    private boolean playing, holding, starting, clearing, mediaAllowed;
+    private int screenFailures, profiles;
+    private ScheduledFuture<?> release, retry, screenRetry;
 
-    // Only a playback transition opens the screen. A manual dismissal lasts
-    // until idle, even when tracks, artwork or volume change.
+    // A successful start holds the override until the pause grace period ends.
+    // Never reopen a manually dismissed screen on track or volume changes.
     private synchronized void syncScreen(){
-        boolean enabled=Boolean.TRUE.equals(settings.get("musicScreen"));
+        if(stopped) return;
+        boolean enabled=mediaAllowed && Boolean.TRUE.equals(settings.get("musicScreen"));
         if(enabled && playing){
             if(release!=null){release.cancel(false);release=null;}
-            if(holding) return;
-            holding=true;
+            if(holding || starting || clearing || screenRetry!=null) return;
+            starting=true;
             host.executeCommand("setScreensaverMode",Collections.singletonMap("mode","native_dashboard"),(ok,data,error)->{
                 synchronized(Stream.this){
-                    if(stopped || !holding) return;
-                    if(!ok){holding=false;host.status("Native dashboard screensaver unavailable",true);return;}
-                    if(playing) host.executeCommand("startScreensaver",Collections.emptyMap(),(success,result,err)->{});
+                    if(stopped) return;
+                    if(!ok){starting=false;retryScreen("set");return;}
+                    if(!playing || !mediaAllowed || !Boolean.TRUE.equals(settings.get("musicScreen"))){
+                        starting=false;
+                        releaseScreen();
+                        return;
+                    }
+                    host.executeCommand("startScreensaver",Collections.emptyMap(),(success,result,err)->{
+                        synchronized(Stream.this){
+                            if(stopped) return;
+                            starting=false;
+                            if(!success){
+                                retryScreen("start");
+                                releaseScreen();
+                                return;
+                            }
+                            holding=true;
+                            screenFailures=0;
+                            syncScreen();
+                        }
+                    });
                 }
             });
-        }else if(holding){
+        }else if(holding && !clearing && screenRetry==null){
             if(!enabled) releaseScreen();
-            else if(release==null) release=timers.schedule(this::releaseScreen,15,TimeUnit.SECONDS);
+            else if(release==null) release=timers.schedule(()->{
+                synchronized(Stream.this){
+                    release=null;
+                    if(!stopped && !playing && holding && !clearing) releaseScreen();
+                }
+            },15,TimeUnit.SECONDS);
         }
     }
-    private synchronized void releaseScreen(){
-        release=null;
-        if(stopped || !holding || (playing && Boolean.TRUE.equals(settings.get("musicScreen")))) return;
-        holding=false;
-        host.executeCommand("clearScreensaverMode",Collections.emptyMap(),(ok,data,error)->{});
+    private void retryScreen(String operation){
+        host.status("Couldn’t "+operation+" screensaver. Retrying.",true);
+        if(screenRetry!=null) return;
+        screenRetry=timers.schedule(()->{
+            synchronized(Stream.this){
+                screenRetry=null;
+                if(stopped) return;
+                if(clearing) releaseScreen();
+                else syncScreen();
+            }
+        },Math.min(60,2 << Math.min(screenFailures++,5)),TimeUnit.SECONDS);
+    }
+    private void releaseScreen(){
+        if(release!=null){release.cancel(false);release=null;}
+        clearing=true;
+        host.executeCommand("clearScreensaverMode",Collections.emptyMap(),(ok,data,error)->{
+            synchronized(Stream.this){
+                if(stopped) return;
+                if(!ok){retryScreen("clear");return;}
+                clearing=holding=false;
+                syncScreen();
+            }
+        });
     }
 
     @Override public synchronized void start(PluginHost h, Map<String,Object> config) {
@@ -124,16 +167,54 @@ public final class Stream implements KioskPlugin {
         cleanSettings();
         host.subscribe("player.state");
         host.subscribe("cards.settings");
-        readSpeaker(0);
+        host.subscribe("user.state");
         measureDisplay();
         timers.scheduleWithFixedDelay(this::measureDisplay, 10, 10, TimeUnit.SECONDS);
+        readUser(0);
+    }
+    private synchronized void readUser(int attempt){
+        if(stopped || profiles!=0) return;
+        host.executeCommand("getActiveUser",Collections.emptyMap(),(ok,data,error)->{
+            synchronized(Stream.this){
+                if(stopped || profiles!=0) return;
+                if(ok && data instanceof Map) changeUser((Map<?,?>)data);
+                else {
+                    host.status("Waiting for Kiosk profile",true);
+                    timers.schedule(()->readUser(attempt+1),Math.min(60,2 << Math.min(attempt,5)),TimeUnit.SECONDS);
+                }
+            }
+        });
+    }
+    private void changeUser(Map<?,?> user){
+        int profile=++profiles;
+        generation++;
+        if(retry!=null) retry.cancel(false);
+        openPanel("",0,false);
+        current=null;
+        identity=speaker="";
+        cardRead++;
+        follow("");
+        auto=Speaker.EMPTY;
+        bridgeRetryAt=0;
+        Object role=user.get("role");
+        Object permissions=role instanceof Map ? ((Map<?,?>)role).get("permissions") : null;
+        mediaAllowed=permissions instanceof Map && (Boolean.TRUE.equals(((Map<?,?>)permissions).get("media"))
+            || Boolean.TRUE.equals(((Map<?,?>)permissions).get("admin")));
+        view.clear();
+        enqueue("stream",view);
+        if(!mediaAllowed){
+            playing=false;
+            syncScreen();
+            host.status("Media unavailable for this profile",false);
+            return;
+        }
+        readSpeaker(0);
         int initial=events;
         host.executeCommand("getNowPlaying",Collections.emptyMap(),(ok,data,error)->{
             synchronized(Stream.this){
-                if (ok && events==initial && data instanceof Map) update((Map<?,?>)data);
+                if(!stopped && profile==profiles && ok && events==initial && data instanceof Map) update((Map<?,?>)data);
             }
         });
-
     }
 
     private Map<String,Object> layout = Collections.emptyMap();
@@ -172,6 +253,8 @@ public final class Stream implements KioskPlugin {
     }
     @Override public synchronized void configure(Map<String,Object> config){
         if(!config.equals(settings)){
+            generation++;
+            request++;
             boolean changedServer=!text(settings,"server").equals(text(config,"server"))
                 && !text(settings,"token").isEmpty()
                 && text(settings,"token").equals(text(config,"token"));
@@ -188,6 +271,8 @@ public final class Stream implements KioskPlugin {
     }
     @Override public synchronized void onEvent(String event,Map<String,Object> data){
         if(stopped) return;
+        if(event.equals("ks.user.state")){changeUser(data);return;}
+        if(!mediaAllowed) return;
         if(!subscription.isEmpty() && event.equals("ks.ha.subscription."+subscription)) resolved(data);
         if(event.equals("ks.cards.settings")) readSpeaker(0);
         if(event.equals("ks.player.state")) {events++; update(data);}
@@ -222,6 +307,7 @@ public final class Stream implements KioskPlugin {
         long id=++generation;
         if(retry!=null){retry.cancel(false);retry=null;}
         view.clear();
+        view.put("allowed",true);
         String title=text(current,"title"), artist=text(current,"artist");
         String name=text(current,"playerName");
         follow(Boolean.TRUE.equals(current.get("active")) ? name : "");
@@ -358,7 +444,7 @@ public final class Stream implements KioskPlugin {
     private void load(Analysis api,long id,String player,String title,String artist,long ms,int attempt){
         if(id!=generation) return;
         try {
-            List<Integer> points=api.fetch(player,title,artist,ms);
+            List<Integer> points=api.fetch(player,title,artist,ms,()->!stopped && id==generation);
             if(!points.isEmpty()){
                 publish(id,"points",points);
                 report(id,api.status("waveform loaded"),false);

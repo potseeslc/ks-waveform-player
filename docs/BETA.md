@@ -1,13 +1,21 @@
-# KS Stream Player 0.2.0-beta.11
+# KS Stream Player 0.2.0-beta.12
 
 Private release candidate for testing. The minimum version is Kiosk Satellite 2026.12.28 because earlier builds ignore scrolling on clipped groups. [Native scrolling](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#touch) and [native waveform access](https://github.com/jxlarrea/kiosk-satellite/issues/2038#issuecomment-7893441258) both need a hardware check.
 
 ## Install on one test screen
 
 1. Confirm the published Kiosk version and Music Assistant 2.10 or newer. Save the current plugin ZIP and a private dashboard/settings backup. Keep credentials out of screenshots and bug reports.
-2. Use a successful Card checks artifact for the intended commit. Verify the inner ZIP with `shasum -a 256 -c ks-stream-player-0.2.0-beta.11.zip.sha256`. Install only the player ZIP in Plugin Manager. Review the new Music Assistant permission.
+2. Use a successful Card checks artifact for the intended commit. Verify the inner ZIP with `shasum -a 256 -c ks-stream-player-0.2.0-beta.12.zip.sha256`. Install only the player ZIP in Plugin Manager. Review the new Music Assistant permission.
 3. Choose Kiosk Satellite under Connection, confirm Kiosk’s Music Assistant login and speaker, then start music. Existing dashboards can stay in place. On a new installation use Start from template → Plugins → Stream Player.
 4. Confirm the status says Kiosk Music Assistant. Do not remove old credentials until the upgrade and rollback paths have been checked.
+
+## Changes to check in beta.12
+
+- Point the card at a different room playing a different song. Seek, shuffle and repeat should disappear. Switch back to the right room and verify they return.
+- Switch profiles while the queue is loading, then again while lyrics are visible. Both panels should close. A profile without media access should see no player.
+- Change connections during a waveform lookup. The old request should stop before asking for waveform data if the switch happened during queue lookup.
+- Simulate failed screensaver start and cleanup in the SDK test. On the device, dismiss the player while music continues. A track change should leave it dismissed.
+- Open Up next and Lyrics on a live radio station. Each should explain why it’s unavailable.
 
 ## Hardware checks before publication
 
@@ -22,4 +30,4 @@ Private release candidate for testing. The minimum version is Kiosk Satellite 20
 
 ## Rollback
 
-Select the previous connection mode to troubleshoot authentication. For display regressions, reinstall the saved beta.9 ZIP and restore the dashboard backup if needed. To leave the beta, disable Stream Player and restore stock Now Playing preferences.
+Select the previous connection mode to troubleshoot authentication. For display regressions, reinstall the saved previous ZIP and restore the dashboard backup if needed. To leave the beta, disable Stream Player and restore stock Now Playing preferences.
