@@ -42,8 +42,8 @@
               },
               {
                 "type": "image",
-                "src": "=entity.attributes.entity_picture",
-                "visible": "=entity.attributes.entity_picture != null && player.title != null && entity.attributes.media_title == player.title && (player.album == null || entity.attributes.media_album_name == null || entity.attributes.media_album_name == player.album)",
+                "src": "=player.artwork",
+                "visible": "=player.artwork != null",
                 "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "fit": "contain",
@@ -52,11 +52,11 @@
               },
               {
                 "type": "image",
-                "src": "=player.artwork",
-                "visible": "=player.artwork != null",
+                "src": "=entity.attributes.entity_picture",
+                "visible": "=entity.attributes.entity_picture != null && player.title != null && entity.attributes.media_title == player.title && (player.album == null || entity.attributes.media_album_name == null || entity.attributes.media_album_name == player.album)",
                 "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
-                "fit": "contain",
+                "fit": "cover",
                 "radius": "=config.bleed ? (28 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : 10",
                 "align": "center"
               }
@@ -389,8 +389,8 @@
               },
               {
                 "type": "image",
-                "src": "=entity.attributes.entity_picture",
-                "visible": "=entity.attributes.entity_picture != null && player.title != null && entity.attributes.media_title == player.title && (player.album == null || entity.attributes.media_album_name == null || entity.attributes.media_album_name == player.album)",
+                "src": "=player.artwork",
+                "visible": "=player.artwork != null",
                 "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "fit": "contain",
@@ -399,11 +399,11 @@
               },
               {
                 "type": "image",
-                "src": "=player.artwork",
-                "visible": "=player.artwork != null",
+                "src": "=entity.attributes.entity_picture",
+                "visible": "=entity.attributes.entity_picture != null && player.title != null && entity.attributes.media_title == player.title && (player.album == null || entity.attributes.media_album_name == null || entity.attributes.media_album_name == player.album)",
                 "width": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
                 "height": "=config.bleed ? (data.layout.art ?? (config.compact ? 338 : 530)) : (config.compact ? 188 : 278)",
-                "fit": "contain",
+                "fit": "cover",
                 "radius": "=config.bleed ? (28 * min(config.compact ? 0.78 : 1.45, data.layout.scale ?? 1)) : 10",
                 "align": "center"
               }

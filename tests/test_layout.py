@@ -9,8 +9,9 @@ class LayoutTest(unittest.TestCase):
         wide,tall=json.loads(source)['child']['children']
         self.assertEqual([wide['type'],tall['type']],['row','column'])
         for layout in (wide,tall):
-            icon,proxy,native=layout['children'][0]['children']
+            icon,native,proxy=layout['children'][0]['children']
             self.assertNotIn('visible',icon)
+            self.assertEqual(proxy["fit"],"cover")
             self.assertEqual(proxy['src'],'=entity.attributes.entity_picture')
             self.assertIn('media_title == player.title',proxy['visible'])
             self.assertEqual(native['src'],'=player.artwork')
