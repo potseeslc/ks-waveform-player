@@ -39,6 +39,9 @@ class ReleaseTest(unittest.TestCase):
             self.assertIn(package + ".sha256", (ROOT / "docs/BETA.md").read_text())
         else:
             self.assertNotIn("Private beta", README)
+            version = MANIFEST["version"]
+            self.assertIn(f"/releases/download/v{version}/{MANIFEST['id']}-{version}.zip", README)
+            self.assertIn(f"/releases/tag/v{version}", README)
 
     def test_local_links(self):
         for page in [ROOT / "README.md", *sorted((ROOT / "docs").glob("*.md"))]:

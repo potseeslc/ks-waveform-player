@@ -30,7 +30,9 @@ jobs:
           java -ea -cp "$RUNNER_TEMP" stream.SignalTest
           java -ea -cp "$RUNNER_TEMP" stream.CardWritesTest
           java -ea -cp "$RUNNER_TEMP" stream.LayoutTest
-          curl -fsSL --retry 3 https://repo.maven.apache.org/maven2/org/json/json/20240303/json-20240303.jar -o "$RUNNER_TEMP/json.jar"
+          jar=org/json/json/20240303/json-20240303.jar
+          curl -fsSL --retry 2 --max-time 30 "https://repo.maven.apache.org/maven2/$jar" -o "$RUNNER_TEMP/json.jar" ||
+            curl -fsSL --retry 2 --max-time 30 "https://maven-central.storage-download.googleapis.com/maven2/$jar" -o "$RUNNER_TEMP/json.jar"
           echo "3cf6cd6892e32e2b4c1c39e0f52f5248a2f5b37646fdfbb79a66b46b618414ed  $RUNNER_TEMP/json.jar" | sha256sum -c -
           javac -cp "$RUNNER_TEMP:$RUNNER_TEMP/json.jar" -d "$RUNNER_TEMP" src/stream/KioskMusic.java src/stream/Analysis.java src/stream/Panel.java tests/AnalysisTest.java tests/KioskMusicTest.java
           java -ea -cp "$RUNNER_TEMP:$RUNNER_TEMP/json.jar" stream.AnalysisTest

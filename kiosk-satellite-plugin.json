@@ -4,7 +4,7 @@
   "id": "ks-stream-player",
   "name": "KS Waveform Player",
   "icon": "icon.png",
-  "version": "0.2.0-beta.16",
+  "version": "0.2.0",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.28",
   "description": "See the waveform, tap to seek and browse the queue or lyrics. The player takes its colors from each album cover.",

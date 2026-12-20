@@ -1,10 +1,10 @@
 # Community release checks
 
-[Community Plugins](https://github.com/jxlarrea/kiosk-satellite-plugins#community-plugins) requires a public single-plugin repository, all source, a GitHub-recognized license and a stable Actions-built release. The public beta is distributed through the Card checks workflow.
+[Community Plugins](https://github.com/jxlarrea/kiosk-satellite-plugins#community-plugins) requires a public single-plugin repository, all source, a GitHub-recognized license and a stable Actions-built release. Stable packages are distributed through [GitHub Releases](https://github.com/potseeslc/ks-waveform-player/releases).
 
 1. Verify the lowest supported published Kiosk version, including the template wizard, touch controls, Home Assistant artwork and optional screensaver. Test the three templates on clean installations. Verify a narrow portrait display, rotation, a queue transfer, missing artwork, radio without a duration and a track change during a failed cover download.
 2. Audit source, issue templates, screenshots and history for personal info, server addresses, rights and credentials. Confirm GitHub recognizes the [MIT License](../LICENSE) on the default branch. Confirm the README describes all settings and data flows. Keep the ID stable. Verify assets/icon.png is bundled and regenerate with swift docs/Icon.swift if needed.
-3. Set a stable manifest version, replace the beta ZIP instructions with the [official install steps](https://github.com/jxlarrea/kiosk-satellite-plugins#add-an-install-button), update README status and run Card checks. With owner approval, publish a matching stable release tag, for example v1.0.0 for 1.0.0. The release job verifies and attaches the manifest, ZIP and SHA-256 checksum using GitHub Actions. Never upload them by hand.
+3. Set a stable manifest version, check the README against the [official install steps](https://github.com/jxlarrea/kiosk-satellite-plugins#add-an-install-button), update README status and run Card checks. With owner approval, publish a matching stable release tag, for example v1.0.0 for 1.0.0. The release job verifies and attaches the manifest, ZIP and SHA-256 checksum using GitHub Actions. Never upload them by hand.
 4. In a current checkout of the official plugin SDK run the command below. Install the result on a clean kiosk before submitting.
 
 ```sh
@@ -13,9 +13,13 @@ python3 tools/community_plugins.py check https://github.com/potseeslc/ks-wavefor
 
 5. From the repository owner's account, open [Submit a plugin](https://github.com/jxlarrea/kiosk-satellite-plugins/issues/new?template=submit-plugin.yml) and supply the repository URL. Mark the plugin listed in the README only after approval.
 
-Before promoting beta.16, record the results of the [hardware and credential migration checks](BETA.md). Verify the host transport separately. Retire old server tokens only after checking for other clients that use them.
+Before promotion, record the results of the [hardware and credential migration checks](BETA.md). Verify the host transport separately. Retire old server tokens only after checking for other clients that use them.
 
 Native queue scrolling requires Kiosk Satellite 2026.12.28. The [host release](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) is published. Test on that version before submission. The optional Home Assistant waveform bridge requires a separate installation. Keep the basic timeline available for users without the bridge. Recheck Music Assistant API compatibility before each release.
+
+## Stable 0.2.0
+
+This build promotes beta.16 with the same player code and unchanged plugin and bridge IDs. The supported upgrade path keeps existing dashboards. Use the GitHub release package and its SHA-256 file to verify installed copies. The [beta checklist](BETA.md) retains the earlier test steps for reproducibility.
 
 ## Beta.15 evidence
 

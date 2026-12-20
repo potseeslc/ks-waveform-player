@@ -28,7 +28,7 @@ Double-tap the cover to return to your dashboard. With the [floating shortcut](d
 
 ## What you need
 
-**Beta · 0.2.0-beta.16** · [Beta checks and rollback](docs/BETA.md)
+**[Stable release 0.2.0](https://github.com/potseeslc/ks-waveform-player/releases/tag/v0.2.0)** · [Setup guide](docs/SETUP.md) · [Rollback](docs/BETA.md#rollback)
 
 - An Android 7+ screen running [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) or later. The Echo Show pictured above runs Kiosk Satellite on Android.
 - A speaker selected in Kiosk. For the waveform, use Music Assistant 2.10 or later with analyzed tracks. For speaker matching and extra controls, connect Home Assistant’s Music Assistant integration.
@@ -38,25 +38,29 @@ The screenshots are from real devices across several beta builds. The current bu
 
 ## Installation
 
+### Install from GitHub
+
+Open this button on your Kiosk Satellite device. Review the permissions and choose **Trust and install**.
+
+[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-waveform-player)
+
 ### Manual
 
-Upgrading from KS Stream Player? Install over the existing plugin. The plugin ID and settings are unchanged. The ZIP still uses the original name.
+1. Open **Settings → Plugin Manager** in Kiosk Satellite and turn on **Enable Plugins**.
+2. Choose **Add plugin**, paste `https://github.com/potseeslc/ks-waveform-player` and choose **Preview**.
+3. Review the plugin and choose **Trust and install**.
 
-1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-waveform-player/actions/workflows/check.yml) for beta.16. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
-2. In Kiosk Satellite, open **Settings → Plugin Manager** and turn on **Enable Plugins**. Install `ks-stream-player-0.2.0-beta.16.zip`, review the permissions and enable the plugin. Leave `ha-waveform-bridge.zip` alone for this setup.
-3. Connect Music Assistant under **Settings → Media Player → Music Assistant**. Under **Player**, pick the speaker this screen should follow. On an Echo Show playing through its own speaker, keep local Sendspin selected.
-4. In the native dashboard editor, choose **Start from template → Plugins → KS Waveform Player**. Pick **Small display**, **Landscape tablet** or **Portrait tablet**. Apply the included skin and leave **Speaker override** blank.
-5. Play a song on that speaker. Check that the title matches, then open **Up next**. If you’re upgrading from a direct connection, [check your saved settings](docs/SETUP.md#choose-a-connection) before removing a token.
+Upgrading from KS Stream Player? Keep the existing plugin and dashboard. The ID is still `ks-stream-player`, so the [release ZIP](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.0/ks-stream-player-0.2.0.zip) keeps its original filename. For a ZIP install, verify the accompanying SHA-256 checksum and install the player ZIP only. ZIP installs need manual updates. The separate Home Assistant bridge is optional.
+
+### First play
+
+1. Connect Music Assistant under **Settings → Media Player → Music Assistant**. Under **Player**, pick the speaker this screen should follow. On an Echo Show playing through its own speaker, keep local Sendspin selected.
+2. In the native dashboard editor, choose **Start from template → Plugins → KS Waveform Player**. Pick **Small display**, **Landscape tablet** or **Portrait tablet**. Apply the included skin and leave **Speaker override** blank.
+3. Play a song on that speaker. Check that the title matches, then open **Up next**. If you’re upgrading from a direct connection, [check your saved settings](docs/SETUP.md#choose-a-connection) before removing a token.
 
 If you use the player as a screensaver, turn on **Double tap to dismiss** under **Native Dashboard** in Kiosk’s screensaver settings. This leaves single taps free for the controls.
 
-Manual installs need manual updates. You can also [add the card to an existing dashboard](docs/SETUP.md#fit-the-card-to-an-existing-dashboard) or [show it only while music plays](docs/SETUP.md#show-the-player-automatically).
-
-### Community Plugins
-
-Community listing is pending a stable release. Use the manual ZIP instructions above during the beta. The button below is for the stable release.
-
-[![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-waveform-player)
+You can also [add the card to an existing dashboard](docs/SETUP.md#fit-the-card-to-an-existing-dashboard) or [show it only while music plays](docs/SETUP.md#show-the-player-automatically).
 
 ## Settings
 
