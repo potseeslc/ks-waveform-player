@@ -126,7 +126,7 @@ public final class Stream implements KioskPlugin {
         host.executeCommand("startScreensaver",Collections.emptyMap(),(ok,data,error)->{
             synchronized(Stream.this){
                 opening=false;
-                if(!ok && !stopped) host.status("Couldn’t open Stream Player. Tap to retry.",true);
+                if(!ok && !stopped) host.status("Couldn’t open KS Waveform Player. Tap to retry.",true);
             }
         });
     }

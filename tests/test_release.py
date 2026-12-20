@@ -16,6 +16,13 @@ class ReleaseTest(unittest.TestCase):
         self.assertTrue(license_text.startswith("MIT License"))
         self.assertIn("Permission is hereby granted, free of charge", license_text)
 
+    def test_identity(self):
+        self.assertEqual(MANIFEST["id"], "ks-stream-player")
+        self.assertTrue(README.startswith("# " + MANIFEST["name"] + "\n"))
+        bridge = json.loads((ROOT / "custom_components/ks_stream_player/manifest.json").read_text())
+        self.assertEqual(bridge["domain"], "ks_stream_player")
+        self.assertEqual(bridge["name"], MANIFEST["name"])
+
     def test_installation(self):
         self.assertLessEqual(len(README.encode()), 128 * 1024)
         self.assertIn("## Installation", README)

@@ -2,13 +2,13 @@
   "schemaVersion": 1,
   "apiVersion": 1,
   "id": "ks-stream-player",
-  "name": "KS Stream Player",
+  "name": "KS Waveform Player",
   "icon": "icon.png",
   "version": "0.2.0-beta.16",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.28",
-  "description": "Artwork and touch controls for the music playing on this kiosk\u2019s selected speaker.",
-  "author": "KS Stream Player contributors",
+  "description": "See the waveform, tap to seek and browse the queue or lyrics. The player takes its colors from each album cover.",
+  "author": "KS Waveform Player contributors",
   "license": "MIT",
   "capabilities": [
     "dashboard.card",
@@ -30,10 +30,10 @@
     },
     {
       "key": "floatingShortcut",
-      "title": "Floating Stream Player shortcut",
+      "title": "Floating KS Waveform Player shortcut",
       "type": "boolean",
       "default": false,
-      "description": "Tap the floating cover to open Stream Player. Drag to move it. Turn off Kiosk’s floating player separately to avoid two buttons.",
+      "description": "Tap the floating cover to open KS Waveform Player. Drag to move it. Turn off Kiosk’s floating player separately to avoid two buttons.",
       "visibleWhen": {
         "key": "musicScreen",
         "equals": true
@@ -141,7 +141,7 @@
     "cards": [
       {
         "key": "stream",
-        "name": "Stream Player",
+        "name": "KS Waveform Player",
         "group": "controls",
         "icon": "mdi:music-box",
         "template": "cards/stream.json",
@@ -182,28 +182,28 @@
     "skins": [
       {
         "key": "edge",
-        "name": "Stream Player Full Bleed",
+        "name": "KS Waveform Player Full Bleed",
         "skin": "skins/edge.json"
       }
     ],
     "templates": [
       {
         "key": "small",
-        "name": "Stream Player \u00b7 Small display",
+        "name": "KS Waveform Player \u00b7 Small display",
         "description": "Follows Kiosk Now Playing. Designed for 788 \u00d7 394 logical pixels.",
         "skin": "edge",
         "template": "templates/small.json"
       },
       {
         "key": "tablet",
-        "name": "Stream Player \u00b7 Landscape tablet",
+        "name": "KS Waveform Player \u00b7 Landscape tablet",
         "description": "Follows Kiosk Now Playing. Designed for 1138 \u00d7 711 logical pixels.",
         "skin": "edge",
         "template": "templates/tablet.json"
       },
       {
         "key": "portrait",
-        "name": "Stream Player \u00b7 Portrait tablet",
+        "name": "KS Waveform Player \u00b7 Portrait tablet",
         "description": "Follows Kiosk Now Playing. Designed for 711 \u00d7 1138 logical pixels.",
         "skin": "edge",
         "template": "templates/portrait.json"

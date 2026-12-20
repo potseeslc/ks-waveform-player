@@ -1,11 +1,11 @@
-# Setting up Stream Player
+# Setting up KS Waveform Player
 
 [Install the plugin](../README.md#installation) first. If you chose a template, skip the grid settings below.
 
 ## Fit the card to an existing dashboard
 
-1. Create a dedicated native dashboard with one column, zero margins and the **Stream Player Full Bleed** skin. Apply the skin only to this dashboard. It removes the outer rounded mask that can leave white corners.
-2. Choose **Add card → Controls → Stream Player** and leave **Speaker override** blank for automatic matching. Enable **Full bleed** and start with the matching layout below.
+1. Create a dedicated native dashboard with one column, zero margins and the **KS Waveform Player Full Bleed** skin. Apply the skin only to this dashboard. It removes the outer rounded mask that can leave white corners.
+2. Choose **Add card → Controls → KS Waveform Player** and leave **Speaker override** blank for automatic matching. Enable **Full bleed** and start with the matching layout below.
 
 | Tested display | Card columns × rows | Compact layout |
 | --- | --- | --- |
@@ -27,8 +27,8 @@ Playback opens the card. Double-tap the cover to return to your dashboard until 
 
 ## Floating shortcut
 
-1. Set up the music screensaver above. In Stream Player settings, turn on **Floating Stream Player shortcut**.
-2. Play a song. Double-tap the cover to return to the dashboard. Tap the small floating cover to reopen Stream Player. Drag it anywhere on the dashboard. Each screen remembers where you left it. The ring shows track progress when the duration is known. A music note stands in for missing artwork.
+1. Set up the music screensaver above. In KS Waveform Player settings, turn on **Floating KS Waveform Player shortcut**.
+2. Play a song. Double-tap the cover to return to the dashboard. Tap the small floating cover to reopen KS Waveform Player. Drag it anywhere on the dashboard. Each screen remembers where you left it. The ring shows track progress when the duration is known. A music note stands in for missing artwork.
 3. Once that works, turn off **Settings → Media Player → Floating Player → Show the floating player** in Kiosk. That hides the stock player. Turn it back on if you disable the plugin.
 
 The shortcut is off by default. It appears during playback and sits behind Kiosk’s screensaver, menus and voice interface. It opens the music screensaver without sending playback commands.
@@ -58,7 +58,7 @@ Clear the saved token before changing servers. A running plugin clears the old t
 
 ## Connect the waveform through Home Assistant
 
-Extract the optional `ha-waveform-bridge.zip` on your computer. Copy `custom_components/ks_stream_player` into Home Assistant's `config/custom_components/`, restart Core, and add **KS Stream Player** in Devices & services. The existing Music Assistant integration must be configured. No additional credentials are needed.
+Extract the optional `ha-waveform-bridge.zip` on your computer. Copy `custom_components/ks_stream_player` into Home Assistant's `config/custom_components/`, restart Core, and add **KS Waveform Player** in Devices & services. The existing Music Assistant integration must be configured. No additional credentials are needed.
 
 The response-only action `ks_stream_player.get_waveform` accepts a Music Assistant media player entity ID in `entity_id`. It checks entity read permission, uses the player's active queue (including a group queue), and returns the current track's title, first artist, duration and normalized RMS bins. Missing analysis returns empty bins. It depends on Home Assistant's Music Assistant runtime client and exposes no generic command proxy. Remove the config entry to unregister the action.
 

@@ -8,7 +8,7 @@
   "views": [
     {
       "path": "main",
-      "title": "Stream Player",
+      "title": "KS Waveform Player",
       "max_columns": 1,
       "margins": {
         "top": 0,

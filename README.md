@@ -1,4 +1,4 @@
-# KS Stream Player
+# KS Waveform Player
 
 **A now-playing screen for Kiosk Satellite that lets you see the song and jump straight to the good part.**
 
@@ -28,7 +28,7 @@ The player takes its colors from the album cover. Put on another record and the 
 
 ## What you need
 
-**Private beta · 0.2.0-beta.16** · [Beta checks and rollback](docs/BETA.md)
+**Beta · 0.2.0-beta.16** · [Beta checks and rollback](docs/BETA.md)
 
 - An Android 7+ screen running [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) or later. The Echo Show pictured above runs Kiosk Satellite on Android.
 - A speaker selected in Kiosk. For the waveform, use Music Assistant 2.10 or later with analyzed tracks. For speaker matching and extra controls, connect Home Assistant’s Music Assistant integration.
@@ -40,10 +40,12 @@ The screenshots are from real devices across several beta builds. The current bu
 
 ### Manual
 
+Upgrading from KS Stream Player? Install over the existing plugin. The plugin ID and settings are unchanged. The ZIP still uses the original name.
+
 1. Download the **ks-stream-player** artifact from a successful [Card checks run](https://github.com/potseeslc/ks-stream-player/actions/workflows/check.yml) for beta.16. Unzip the download once. [Check the ZIP’s checksum](docs/BETA.md#install-on-one-test-screen) before installing.
 2. In Kiosk Satellite, open **Settings → Plugin Manager** and turn on **Enable Plugins**. Install `ks-stream-player-0.2.0-beta.16.zip`, review the permissions and enable the plugin. Leave `ha-waveform-bridge.zip` alone for this setup.
 3. Connect Music Assistant under **Settings → Media Player → Music Assistant**. Under **Player**, pick the speaker this screen should follow. On an Echo Show playing through its own speaker, keep local Sendspin selected.
-4. In the native dashboard editor, choose **Start from template → Plugins → Stream Player**. Pick **Small display**, **Landscape tablet** or **Portrait tablet**. Apply the included skin and leave **Speaker override** blank.
+4. In the native dashboard editor, choose **Start from template → Plugins → KS Waveform Player**. Pick **Small display**, **Landscape tablet** or **Portrait tablet**. Apply the included skin and leave **Speaker override** blank.
 5. Play a song on that speaker. Check that the title matches, then open **Up next**. If you’re upgrading from a direct connection, [check your saved settings](docs/SETUP.md#choose-a-connection) before removing a token.
 
 If you use the player as a screensaver, turn on **Double tap to dismiss** under **Native Dashboard** in Kiosk’s screensaver settings. This leaves single taps free for the controls.
@@ -52,7 +54,7 @@ Manual installs need manual updates. You can also [add the card to an existing d
 
 ### Community Plugins
 
-The plugin is still private. The button below will work once a public release is available. For now, use the ZIP above.
+Community listing is pending a stable release. Use the manual ZIP instructions above during the beta. The button below is for the stable release.
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-stream-player)
 
@@ -60,7 +62,7 @@ The plugin is still private. The button below will work once a public release is
 
 Leave **Connection** on **Automatic** for a fresh install. If the speaker name is ambiguous, use **Player ID** for Music Assistant or **Speaker override** for the Home Assistant entity. The [connection guide](docs/SETUP.md#choose-a-connection) covers upgrades, the direct server URL and token, clearing a saved login, and the optional bridge speaker.
 
-**Enable waveforms** is on by default. Turn it off for a plain seek bar. **Show native dashboard screensaver during music** and **Floating Stream Player shortcut** are both optional. For a full-screen layout, choose **Full bleed**. Use **Compact layout** on shorter screens.
+**Enable waveforms** is on by default. Turn it off for a plain seek bar. **Show native dashboard screensaver during music** and **Floating KS Waveform Player shortcut** are both optional. For a full-screen layout, choose **Full bleed**. Use **Compact layout** on shorter screens.
 
 ## If something looks wrong
 
@@ -69,7 +71,7 @@ Leave **Connection** on **Automatic** for a fresh install. If the speaker name i
 | A line instead of a waveform | Check **Enable waveforms** and Music Assistant 2.10 or later. The shape comes from Music Assistant’s audio analysis. If the track hasn’t been analyzed or the metadata doesn’t match, the player keeps the line and checks again during playback. |
 | The right song, but no seek, shuffle or repeat | Check that Home Assistant has one available Music Assistant player with the same name as Kiosk’s speaker. If there’s a tie, set **Speaker override** to the correct `media_player` entity. Even with an override, the card checks the title, artist when available and player capabilities. If two rooms are playing the same song, double-check the override before switching rooms. |
 | Empty queue or lyrics | Check **Connection** and the selected Music Assistant player. The optional Home Assistant bridge only supplies waveforms. Turning off waveforms still leaves both panels available with a Kiosk or direct connection. |
-| White corners or a gap below the card | Apply **Stream Player Full Bleed** to the player dashboard and check the [grid sizes](docs/SETUP.md#fit-the-card-to-an-existing-dashboard). |
+| White corners or a gap below the card | Apply **KS Waveform Player Full Bleed** to the player dashboard and check the [grid sizes](docs/SETUP.md#fit-the-card-to-an-existing-dashboard). |
 
 ## Connections and permissions
 
@@ -89,4 +91,4 @@ If you report a problem, include the Kiosk and plugin versions, screen size, con
 
 ## License
 
-KS Stream Player and the optional Home Assistant bridge are available under the [MIT License](LICENSE). Album artwork shown in screenshots belongs to its respective owners and is excluded from this license.
+KS Waveform Player and the optional Home Assistant bridge are available under the [MIT License](LICENSE). Album artwork shown in screenshots belongs to its respective owners and is excluded from this license.

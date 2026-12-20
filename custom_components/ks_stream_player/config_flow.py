@@ -14,4 +14,4 @@ class StreamFlow(config_entries.ConfigFlow, domain=DOMAIN):
             return self.async_abort(reason="missing_music_assistant")
         if user_input is None:
             return self.async_show_form(step_id="user")
-        return self.async_create_entry(title="KS Stream Player", data={})
+        return self.async_create_entry(title="KS Waveform Player", data={})

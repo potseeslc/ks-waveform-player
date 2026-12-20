@@ -1,14 +1,14 @@
-# KS Stream Player 0.2.0-beta.16
+# KS Waveform Player 0.2.0-beta.16
 
-Beta.16 packages the player and optional bridge under MIT. Playback and settings are unchanged from beta.15.
+Beta.16 renames the player and optional bridge to KS Waveform Player and packages both under MIT. Playback and settings are unchanged from beta.15.
 
-Private release candidate for testing. The minimum version is Kiosk Satellite 2026.12.28 because earlier builds ignore scrolling on clipped groups. [Native scrolling](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#touch) and [native waveform access](https://github.com/jxlarrea/kiosk-satellite/issues/2038#issuecomment-7893441258) both need a hardware check.
+The minimum version is Kiosk Satellite 2026.12.28 because earlier builds ignore scrolling on clipped groups. [Native scrolling](https://github.com/jxlarrea/kiosk-satellite-plugins/blob/main/docs/dashboard-cards.md#touch) and [native waveform access](https://github.com/jxlarrea/kiosk-satellite/issues/2038#issuecomment-7893441258) both need a hardware check.
 
 ## Install on one test screen
 
 1. Confirm the published Kiosk version and Music Assistant 2.10 or newer. Save the current plugin ZIP and a private dashboard/settings backup. Keep credentials out of screenshots and bug reports.
 2. Use a successful Card checks artifact for the intended commit. Verify the inner ZIP with `shasum -a 256 -c ks-stream-player-0.2.0-beta.16.zip.sha256`. Install only the player ZIP in Plugin Manager. Review the new Music Assistant permission.
-3. Choose Kiosk Satellite under Connection, confirm Kiosk’s Music Assistant login and speaker, then start music. Existing dashboards can stay in place. On a new installation use Start from template → Plugins → Stream Player.
+3. Choose Kiosk Satellite under Connection, confirm Kiosk’s Music Assistant login and speaker, then start music. Existing dashboards can stay in place. On a new installation use Start from template → Plugins → KS Waveform Player.
 4. Confirm the status says Kiosk Music Assistant. Do not remove old credentials until the upgrade and rollback paths have been checked.
 
 ## Floating shortcut in beta.15
@@ -40,4 +40,4 @@ Start music and wait for the full-screen player. The cover should show a six-sec
 
 ## Rollback
 
-Select the previous connection mode to troubleshoot authentication. For display regressions, reinstall the saved previous ZIP and restore the dashboard backup if needed. To leave the beta, disable Stream Player and restore stock Now Playing preferences.
+Select the previous connection mode to troubleshoot authentication. For display regressions, reinstall the saved previous ZIP and restore the dashboard backup if needed. To leave the beta, disable KS Waveform Player and restore stock Now Playing preferences.

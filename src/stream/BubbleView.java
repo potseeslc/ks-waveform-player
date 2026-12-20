@@ -29,7 +29,7 @@ final class BubbleView extends View {
         if(note!=null) note.setBounds(18,18,46,46);
         circle.addCircle(32,32,27,Path.Direction.CW);
         if(!preview){
-            setContentDescription("Open Stream Player. Drag to move.");
+            setContentDescription("Open KS Waveform Player. Drag to move.");
             setOnClickListener(v->owner.click(this));
         }
     }

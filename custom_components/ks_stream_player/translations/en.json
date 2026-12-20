@@ -1,1 +1,1 @@
-{"config":{"step":{"user":{"title":"KS Stream Player","description":"Share the current track waveform with your kiosk using the existing Music Assistant connection."}},"abort":{"single_instance_allowed":"Already configured.","missing_music_assistant":"Set up Music Assistant first."}}}
+{"config":{"step":{"user":{"title":"KS Waveform Player","description":"Share the current track waveform with your kiosk using the existing Music Assistant connection."}},"abort":{"single_instance_allowed":"Already configured.","missing_music_assistant":"Set up Music Assistant first."}}}
