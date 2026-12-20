@@ -12,7 +12,8 @@ class LayoutTest(unittest.TestCase):
         wide,tall=json.loads(source)['child']['children']
         self.assertEqual([wide['type'],tall['type']],['row','column'])
         for layout in (wide,tall):
-            icon,native,proxy,tip,panel=layout['children'][0]['children']
+            icon,native,proxy,retry,tip,panel=layout['children'][0]['children']
+            self.assertEqual({**native, 'visible': native['visible'].replace('coverRetry !=', 'coverRetry ==')}, retry)
             self.assertIn('Double-tap',tip['child']['text'])
             self.assertIn('data.tip.show',tip['visible'])
             self.assertNotIn('tap',tip)

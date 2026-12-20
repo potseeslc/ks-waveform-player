@@ -61,6 +61,13 @@ def add_panel(art):
             queue,words]))
     for block in art['children']:
         block['visible']="=data.panel.mode != 'lyrics' && data.panel.mode != 'queue' && ("+block.get('visible','=true')[1:]+")"
+    # Kiosk loads an image once per URL. A second slot mounts a fresh
+    # image after a confirmed retry, even when the URL hasn't changed.
+    native = art['children'][1]
+    retry = native.copy()
+    native['visible'] += " && data.stream.coverRetry != true"
+    retry['visible'] += " && data.stream.coverRetry == true"
+    art['children'].append(retry)
     # Keep it inside the artwork, away from scrubbing and both scroll panels.
     art['children'].append(dict(type='box',align='bottom',width=f'=min(310, ({height[1:]}) - 20)',
         margin=10,padding=10,radius=16,fill="=alpha(color('#000000'), 0.82)",

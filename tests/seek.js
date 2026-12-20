@@ -126,8 +126,18 @@ for(const layout of card.child.children) {
   const data={panel:{rows:[]}},len=x=>x.length,slice=(v,a,b)=>v.slice(a,b);
   const player={title:'Same',artist:'Bush',artwork:'native'};
   const source={attributes:{entity_picture:'proxy',media_title:'Same',media_artist:'Bush'}};
-  assert.equal(eval(proxy.visible.slice(1)),false);
+  const visibleImages=()=>art.filter(b=>b.type==='image' && eval(b.visible.slice(1)));
+  data.stream={};
+  assert.deepEqual(visibleImages(),[art[1]]);
+  data.stream.coverRetry=true;
+  assert.deepEqual(visibleImages(),[art[3]]);
+  for(const mode of ['lyrics','queue']){
+    data.panel.mode=mode;
+    assert.deepEqual(visibleImages(),[]);
+  }
+  data.panel.mode='';
   player.artwork=null;
+  assert.deepEqual(visibleImages(),[proxy]);
   assert.equal(eval(proxy.visible.slice(1)),true);
   source.attributes.media_artist='Kate Bush';
   assert.equal(eval(proxy.visible.slice(1)),false);

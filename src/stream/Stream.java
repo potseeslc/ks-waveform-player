@@ -612,7 +612,11 @@ public final class Stream implements KioskPlugin {
                         synchronized(Stream.this){
                             if(stopped || id!=generation) return;
                             bubble.art(art,colors[3]);
-                            if(!palette.equals(view.get("palette"))) publish(id,"palette",palette);
+                            // Only remount once per track, after the existing delayed
+                            // fetch decodes successfully. A new generation clears view.
+                            boolean retryCover=attempt>0 && !view.containsKey("coverRetry");
+                            if(retryCover) view.put("coverRetry",true);
+                            if(retryCover || !palette.equals(view.get("palette"))) publish(id,"palette",palette);
                             // Kiosk can report a new title before its bitmap catches up.
                             if(attempt<2 || playing) images.schedule(()->artwork(id,attempt+1),
                                 attempt==0 ? 4 : attempt==1 ? 12 : 60,TimeUnit.SECONDS);

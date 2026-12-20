@@ -19,7 +19,7 @@ Native queue scrolling requires Kiosk Satellite 2026.12.28. The [host release](h
 
 ## Stable 0.2.0
 
-This build promotes beta.16 with the same player code and unchanged plugin and bridge IDs. The supported upgrade path keeps existing dashboards. Use the GitHub release package and its SHA-256 file to verify installed copies. The [beta checklist](BETA.md) retains the earlier test steps for reproducibility.
+This build keeps the beta.16 plugin and bridge IDs. It retries the cover display once after a successful delayed artwork fetch, including when the image URL stays the same. The supported upgrade path keeps existing dashboards. Use the GitHub release package and its SHA-256 file to verify installed copies. The [beta checklist](BETA.md) retains the earlier test steps for reproducibility.
 
 ## Beta.15 evidence
 
