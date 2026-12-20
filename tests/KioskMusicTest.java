@@ -20,9 +20,15 @@ public class KioskMusicTest {
             switch(command){
                 case "players/all": value=List.of(Map.of("player_id","p","display_name","Room"));break;
                 case "player_queues/get_active_queue": value=Map.of("queue_id","q","current_index",0,"current_item",item);break;
-                case "player_queues/items": value=List.of(Map.of("queue_item_id","next","name","Second"));break;
+                case "player_queues/items": {
+                    int start=(int)params.get("offset");
+                    List<Object> rows=new ArrayList<>();
+                    for(int i=start;i<start+(int)params.get("limit") && i<=55;i++)
+                        rows.add(Map.of("queue_item_id","item"+i,"name","Song","available",i!=3));
+                    value=rows;break;
+                }
                 case "player_queues/play_index":
-                    assert params.equals(Map.of("queue_id","q","index","next"));
+                    assert params.equals(Map.of("queue_id","q","index","item55"));
                     jumps.add(command);value=null;break;
                 case "metadata/get_track_lyrics":
                     assert params.get("track").equals(track);
@@ -35,10 +41,14 @@ public class KioskMusicTest {
             cb.done(true,value,null);
         }));
         String title="Song (Remastered 2012)";
-        assert api.fetch("p",title,"Band",200000).size()==240;
+        assert api.fetch("p",title,"Band",200000).size()==240*4;
         Panel queue=new Panel(api,"queue",0);
         queue.load("Room","",title,"Band");
-        assert jumps.isEmpty() && queue.play(0) && jumps.size()==1;
+        assert queue.ids.size()==55 && queue.selection(List.of("stale"))==-1;
+        assert queue.selection(List.of(""))==-1 && queue.selection(null)==-1;
+        assert !queue.play(2) && jumps.isEmpty();
+        int selected=queue.selection(List.of(queue.keys.get(54)));
+        assert selected==54 && queue.play(selected) && jumps.size()==1;
         Panel lyrics=new Panel(api,"lyrics",0);
         lyrics.load("Room","",title,"Band");
         assert lyrics.data.get("times").equals(List.of(3.5));

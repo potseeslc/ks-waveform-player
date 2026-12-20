@@ -458,14 +458,16 @@ public final class Stream implements KioskPlugin {
         else if(shown!=null && ("prevpage".equals(command)||"nextpage".equals(command))){
             boolean next="nextpage".equals(command);
             if(Boolean.TRUE.equals(shown.data.get(next?"next":"prev"))) openPanel(mode,page+(next?1:-1),false);
-        }else if(shown!=null && "queue".equals(mode) && command.matches("choose[0-3]")){
+        }else if(shown!=null && "queue".equals(mode) && "choose".equals(command)){
             Panel panel=shown;
+            int row=panel.selection(args.get("args"));
+            if(row<0) return;
             shown=null;
             if(polling!=null) polling.cancel(false);
             long seq=++request;
             workers.execute(()->{
                 boolean success=false;
-                try{if(request==seq && !stopped) success=panel.play(command.charAt(6)-'0');}
+                try{if(request==seq && !stopped) success=panel.play(row);}
                 catch(Exception ignored){}
                 synchronized(Stream.this){
                     if(stopped || request!=seq) return;

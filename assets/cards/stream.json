@@ -167,216 +167,73 @@
            }
           },
           {
-           "type": "box",
+           "type": "vector",
            "flex": 1,
-           "align": "center",
-           "visible": "=len(data.panel.rows) > 0",
-           "tap": {
-            "action": "navigate",
-            "navigation_path": "ks://plugin/ks-stream-player/choose0"
-           },
+           "visible": "=data.panel.rows != null",
            "let": {
-            "song": "=data.panel.rows[0]"
+            "rh": "=clamp(side * 0.202, 52, 92)"
            },
-           "child": {
-            "type": "row",
-            "align": "center",
-            "gap": 10,
-            "children": [
-             {
-              "type": "icon",
-              "icon": "mdi:play",
-              "size": 20,
-              "color": "#FFFFFF",
-              "opacity": 0.65
+           "ops": [
+            {
+             "type": "group",
+             "name": "upnext",
+             "clip": {
+              "x": 0,
+              "y": 0,
+              "w": "=box.w",
+              "h": "=box.h"
              },
-             {
-              "type": "column",
-              "align": "stretch",
-              "justify": "center",
-              "flex": 1,
-              "children": [
-               {
-                "type": "text",
-                "text": "=song.title",
-                "size": "=clamp(side * 0.052, 14, 25)",
-                "color": "#FFFFFF",
-                "opacity": 1,
-                "max_lines": 1,
-                "weight": "medium"
-               },
-               {
-                "type": "text",
-                "text": "=song.artist",
-                "size": "=clamp(side * 0.042, 12, 20)",
-                "color": "#FFFFFF",
-                "opacity": 0.7,
-                "max_lines": 1,
-                "visible": "=side >= 250 && song.artist != ''"
-               }
-              ]
-             }
-            ]
-           }
-          },
-          {
-           "type": "box",
-           "flex": 1,
-           "align": "center",
-           "visible": "=len(data.panel.rows) > 1",
-           "tap": {
-            "action": "navigate",
-            "navigation_path": "ks://plugin/ks-stream-player/choose1"
-           },
-           "let": {
-            "song": "=data.panel.rows[1]"
-           },
-           "child": {
-            "type": "row",
-            "align": "center",
-            "gap": 10,
-            "children": [
-             {
-              "type": "icon",
-              "icon": "mdi:play",
-              "size": 20,
-              "color": "#FFFFFF",
-              "opacity": 0.65
+             "scroll": {
+              "axis": "y",
+              "height": "=len(data.panel.rows) * rh"
              },
-             {
-              "type": "column",
-              "align": "stretch",
-              "justify": "center",
-              "flex": 1,
-              "children": [
-               {
-                "type": "text",
-                "text": "=song.title",
-                "size": "=clamp(side * 0.052, 14, 25)",
-                "color": "#FFFFFF",
-                "opacity": 1,
-                "max_lines": 1,
-                "weight": "medium"
-               },
-               {
-                "type": "text",
-                "text": "=song.artist",
-                "size": "=clamp(side * 0.042, 12, 20)",
-                "color": "#FFFFFF",
-                "opacity": 0.7,
-                "max_lines": 1,
-                "visible": "=side >= 250 && song.artist != ''"
-               }
-              ]
-             }
-            ]
-           }
-          },
-          {
-           "type": "box",
-           "flex": 1,
-           "align": "center",
-           "visible": "=len(data.panel.rows) > 2",
-           "tap": {
-            "action": "navigate",
-            "navigation_path": "ks://plugin/ks-stream-player/choose2"
-           },
-           "let": {
-            "song": "=data.panel.rows[2]"
-           },
-           "child": {
-            "type": "row",
-            "align": "center",
-            "gap": 10,
-            "children": [
-             {
-              "type": "icon",
-              "icon": "mdi:play",
-              "size": 20,
-              "color": "#FFFFFF",
-              "opacity": 0.65
-             },
-             {
-              "type": "column",
-              "align": "stretch",
-              "justify": "center",
-              "flex": 1,
-              "children": [
-               {
-                "type": "text",
-                "text": "=song.title",
-                "size": "=clamp(side * 0.052, 14, 25)",
-                "color": "#FFFFFF",
-                "opacity": 1,
-                "max_lines": 1,
-                "weight": "medium"
-               },
-               {
-                "type": "text",
-                "text": "=song.artist",
-                "size": "=clamp(side * 0.042, 12, 20)",
-                "color": "#FFFFFF",
-                "opacity": 0.7,
-                "max_lines": 1,
-                "visible": "=side >= 250 && song.artist != ''"
-               }
-              ]
-             }
-            ]
-           }
-          },
-          {
-           "type": "box",
-           "flex": 1,
-           "align": "center",
-           "visible": "=len(data.panel.rows) > 3",
-           "tap": {
-            "action": "navigate",
-            "navigation_path": "ks://plugin/ks-stream-player/choose3"
-           },
-           "let": {
-            "song": "=data.panel.rows[3]"
-           },
-           "child": {
-            "type": "row",
-            "align": "center",
-            "gap": 10,
-            "children": [
-             {
-              "type": "icon",
-              "icon": "mdi:play",
-              "size": 20,
-              "color": "#FFFFFF",
-              "opacity": 0.65
-             },
-             {
-              "type": "column",
-              "align": "stretch",
-              "justify": "center",
-              "flex": 1,
-              "children": [
-               {
-                "type": "text",
-                "text": "=song.title",
-                "size": "=clamp(side * 0.052, 14, 25)",
-                "color": "#FFFFFF",
-                "opacity": 1,
-                "max_lines": 1,
-                "weight": "medium"
-               },
-               {
-                "type": "text",
-                "text": "=song.artist",
-                "size": "=clamp(side * 0.042, 12, 20)",
-                "color": "#FFFFFF",
-                "opacity": 0.7,
-                "max_lines": 1,
-                "visible": "=side >= 250 && song.artist != ''"
-               }
-              ]
-             }
-            ]
-           }
+             "ops": [
+              {
+               "type": "repeat",
+               "items": "=data.panel.rows",
+               "ops": [
+                {
+                 "type": "icon",
+                 "cx": 12,
+                 "cy": "=(index + 0.5) * rh",
+                 "size": 19,
+                 "icon": "mdi:play",
+                 "fill": "=alpha(color('#FFFFFF'), item.key == '' ? 0 : 0.65)"
+                },
+                {
+                 "type": "text",
+                 "x": 29,
+                 "y": "=(index + 0.32) * rh",
+                 "baseline": "middle",
+                 "text": "=item.title",
+                 "size": "=rh * 0.27",
+                 "fill": "#FFFFFF"
+                },
+                {
+                 "type": "text",
+                 "x": 29,
+                 "y": "=(index + 0.68) * rh",
+                 "baseline": "middle",
+                 "text": "=item.artist",
+                 "size": "=rh * 0.225",
+                 "fill": "=alpha(color('#FFFFFF'), 0.7)"
+                },
+                {
+                 "type": "hit",
+                 "x": 0,
+                 "y": "=index * rh",
+                 "w": "=box.w",
+                 "h": "=rh",
+                 "tap": {
+                  "action": "navigate",
+                  "navigation_path": "='ks://plugin/ks-stream-player/choose/' + item.key"
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
           },
           {
            "type": "column",
@@ -918,216 +775,73 @@
            }
           },
           {
-           "type": "box",
+           "type": "vector",
            "flex": 1,
-           "align": "center",
-           "visible": "=len(data.panel.rows) > 0",
-           "tap": {
-            "action": "navigate",
-            "navigation_path": "ks://plugin/ks-stream-player/choose0"
-           },
+           "visible": "=data.panel.rows != null",
            "let": {
-            "song": "=data.panel.rows[0]"
+            "rh": "=clamp(side * 0.202, 52, 92)"
            },
-           "child": {
-            "type": "row",
-            "align": "center",
-            "gap": 10,
-            "children": [
-             {
-              "type": "icon",
-              "icon": "mdi:play",
-              "size": 20,
-              "color": "#FFFFFF",
-              "opacity": 0.65
+           "ops": [
+            {
+             "type": "group",
+             "name": "upnext",
+             "clip": {
+              "x": 0,
+              "y": 0,
+              "w": "=box.w",
+              "h": "=box.h"
              },
-             {
-              "type": "column",
-              "align": "stretch",
-              "justify": "center",
-              "flex": 1,
-              "children": [
-               {
-                "type": "text",
-                "text": "=song.title",
-                "size": "=clamp(side * 0.052, 14, 25)",
-                "color": "#FFFFFF",
-                "opacity": 1,
-                "max_lines": 1,
-                "weight": "medium"
-               },
-               {
-                "type": "text",
-                "text": "=song.artist",
-                "size": "=clamp(side * 0.042, 12, 20)",
-                "color": "#FFFFFF",
-                "opacity": 0.7,
-                "max_lines": 1,
-                "visible": "=side >= 250 && song.artist != ''"
-               }
-              ]
-             }
-            ]
-           }
-          },
-          {
-           "type": "box",
-           "flex": 1,
-           "align": "center",
-           "visible": "=len(data.panel.rows) > 1",
-           "tap": {
-            "action": "navigate",
-            "navigation_path": "ks://plugin/ks-stream-player/choose1"
-           },
-           "let": {
-            "song": "=data.panel.rows[1]"
-           },
-           "child": {
-            "type": "row",
-            "align": "center",
-            "gap": 10,
-            "children": [
-             {
-              "type": "icon",
-              "icon": "mdi:play",
-              "size": 20,
-              "color": "#FFFFFF",
-              "opacity": 0.65
+             "scroll": {
+              "axis": "y",
+              "height": "=len(data.panel.rows) * rh"
              },
-             {
-              "type": "column",
-              "align": "stretch",
-              "justify": "center",
-              "flex": 1,
-              "children": [
-               {
-                "type": "text",
-                "text": "=song.title",
-                "size": "=clamp(side * 0.052, 14, 25)",
-                "color": "#FFFFFF",
-                "opacity": 1,
-                "max_lines": 1,
-                "weight": "medium"
-               },
-               {
-                "type": "text",
-                "text": "=song.artist",
-                "size": "=clamp(side * 0.042, 12, 20)",
-                "color": "#FFFFFF",
-                "opacity": 0.7,
-                "max_lines": 1,
-                "visible": "=side >= 250 && song.artist != ''"
-               }
-              ]
-             }
-            ]
-           }
-          },
-          {
-           "type": "box",
-           "flex": 1,
-           "align": "center",
-           "visible": "=len(data.panel.rows) > 2",
-           "tap": {
-            "action": "navigate",
-            "navigation_path": "ks://plugin/ks-stream-player/choose2"
-           },
-           "let": {
-            "song": "=data.panel.rows[2]"
-           },
-           "child": {
-            "type": "row",
-            "align": "center",
-            "gap": 10,
-            "children": [
-             {
-              "type": "icon",
-              "icon": "mdi:play",
-              "size": 20,
-              "color": "#FFFFFF",
-              "opacity": 0.65
-             },
-             {
-              "type": "column",
-              "align": "stretch",
-              "justify": "center",
-              "flex": 1,
-              "children": [
-               {
-                "type": "text",
-                "text": "=song.title",
-                "size": "=clamp(side * 0.052, 14, 25)",
-                "color": "#FFFFFF",
-                "opacity": 1,
-                "max_lines": 1,
-                "weight": "medium"
-               },
-               {
-                "type": "text",
-                "text": "=song.artist",
-                "size": "=clamp(side * 0.042, 12, 20)",
-                "color": "#FFFFFF",
-                "opacity": 0.7,
-                "max_lines": 1,
-                "visible": "=side >= 250 && song.artist != ''"
-               }
-              ]
-             }
-            ]
-           }
-          },
-          {
-           "type": "box",
-           "flex": 1,
-           "align": "center",
-           "visible": "=len(data.panel.rows) > 3",
-           "tap": {
-            "action": "navigate",
-            "navigation_path": "ks://plugin/ks-stream-player/choose3"
-           },
-           "let": {
-            "song": "=data.panel.rows[3]"
-           },
-           "child": {
-            "type": "row",
-            "align": "center",
-            "gap": 10,
-            "children": [
-             {
-              "type": "icon",
-              "icon": "mdi:play",
-              "size": 20,
-              "color": "#FFFFFF",
-              "opacity": 0.65
-             },
-             {
-              "type": "column",
-              "align": "stretch",
-              "justify": "center",
-              "flex": 1,
-              "children": [
-               {
-                "type": "text",
-                "text": "=song.title",
-                "size": "=clamp(side * 0.052, 14, 25)",
-                "color": "#FFFFFF",
-                "opacity": 1,
-                "max_lines": 1,
-                "weight": "medium"
-               },
-               {
-                "type": "text",
-                "text": "=song.artist",
-                "size": "=clamp(side * 0.042, 12, 20)",
-                "color": "#FFFFFF",
-                "opacity": 0.7,
-                "max_lines": 1,
-                "visible": "=side >= 250 && song.artist != ''"
-               }
-              ]
-             }
-            ]
-           }
+             "ops": [
+              {
+               "type": "repeat",
+               "items": "=data.panel.rows",
+               "ops": [
+                {
+                 "type": "icon",
+                 "cx": 12,
+                 "cy": "=(index + 0.5) * rh",
+                 "size": 19,
+                 "icon": "mdi:play",
+                 "fill": "=alpha(color('#FFFFFF'), item.key == '' ? 0 : 0.65)"
+                },
+                {
+                 "type": "text",
+                 "x": 29,
+                 "y": "=(index + 0.32) * rh",
+                 "baseline": "middle",
+                 "text": "=item.title",
+                 "size": "=rh * 0.27",
+                 "fill": "#FFFFFF"
+                },
+                {
+                 "type": "text",
+                 "x": 29,
+                 "y": "=(index + 0.68) * rh",
+                 "baseline": "middle",
+                 "text": "=item.artist",
+                 "size": "=rh * 0.225",
+                 "fill": "=alpha(color('#FFFFFF'), 0.7)"
+                },
+                {
+                 "type": "hit",
+                 "x": 0,
+                 "y": "=index * rh",
+                 "w": "=box.w",
+                 "h": "=rh",
+                 "tap": {
+                  "action": "navigate",
+                  "navigation_path": "='ks://plugin/ks-stream-player/choose/' + item.key"
+                 }
+                }
+               ]
+              }
+             ]
+            }
+           ]
           },
           {
            "type": "column",

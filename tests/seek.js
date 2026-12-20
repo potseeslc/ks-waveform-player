@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const card = require('../assets/cards/stream.json');
 function find(node) {
   if (!node || typeof node !== 'object') return;
-  return node.type === 'vector' ? node : Object.values(node).map(find).find(Boolean);
+  return node.type === 'vector' && node.view_box ? node : Object.values(node).map(find).find(Boolean);
 }
 const {ops, view_box} = find(card);
 const hit = ops.find(op => op.name === 'scrub');
@@ -91,5 +91,24 @@ for(const layout of card.child.children) {
         assert.equal(eval(side.width.slice(1)),width);
       }
     }
+  }
+}
+
+// Scroll and tap share the same row geometry, independent of seek gestures.
+for(const layout of card.child.children) {
+  const panel=layout.children[0].children.at(-1);
+  const queue=panel.child.children.find(block=>block.type==='vector');
+  const group=queue.ops[0], repeat=group.ops[0], tap=repeat.ops.at(-1);
+  assert.equal(group.scroll.axis,'y');
+  assert.equal(group.clip.h,'=box.h');
+  assert.equal(repeat.items,'=data.panel.rows');
+  assert.equal(tap.type,'hit');
+  assert.equal(tap.drag,undefined);
+  for(const side of [190,320,600]){
+    const rh=eval(queue.let.rh.slice(1)), index=54, item={key:'selected'};
+    const data={panel:{rows:Array(55)}}, len=v=>v.length;
+    assert.ok(rh>=48);
+    assert.ok(Math.abs(eval(group.scroll.height.slice(1))-eval(tap.y.slice(1))-eval(tap.h.slice(1)))<0.001);
+    assert.equal(eval(tap.tap.navigation_path.slice(1)),'ks://plugin/ks-stream-player/choose/selected');
   }
 }

@@ -22,15 +22,21 @@ def add_panel(art):
         button('cover','close')])
     note=label('=data.panel.note',17,0.8,align='center',tap=action('retry'),visible='=data.panel.note != null')
     note['max_lines']=4
-    rows=[]
-    for i in range(4):
-        rows.append(dict(type='box',flex=1,align='center',visible=f'=len(data.panel.rows) > {i}',
-            tap=action('choose'+str(i)), **{'let':{'song':f'=data.panel.rows[{i}]'}},
-            child=dict(type='row',align='center',gap=10,children=[
-                dict(type='icon',icon='mdi:play',size=20,color='#FFFFFF',opacity=0.65),
-                dict(type='column',align='stretch',justify='center',flex=1,children=[
-                    label('=song.title','=clamp(side * 0.052, 14, 25)',weight='medium'),
-                    label('=song.artist','=clamp(side * 0.042, 12, 20)',0.7,visible="=side >= 250 && song.artist != ''")])])))
+    # The host owns scrolling, hit testing and fling cancellation inside the clip.
+    jump=dict(action='navigate',navigation_path="='ks://plugin/ks-stream-player/choose/' + item.key")
+    queue=dict(type='vector',flex=1,visible='=data.panel.rows != null',
+        **{'let':{'rh':'=clamp(side * 0.202, 52, 92)'}},
+        ops=[dict(type='group',name='upnext',clip=dict(x=0,y=0,w='=box.w',h='=box.h'),
+            scroll=dict(axis='y',height='=len(data.panel.rows) * rh'),
+            ops=[dict(type='repeat',items='=data.panel.rows',ops=[
+                dict(type='icon',cx=12,cy='=(index + 0.5) * rh',size=19,icon='mdi:play',
+                     fill="=alpha(color('#FFFFFF'), item.key == '' ? 0 : 0.65)"),
+                dict(type='text',x=29,y='=(index + 0.32) * rh',baseline='middle',
+                     text='=item.title',size='=rh * 0.27',fill='#FFFFFF'),
+                dict(type='text',x=29,y='=(index + 0.68) * rh',baseline='middle',
+                     text='=item.artist',size='=rh * 0.225',fill="=alpha(color('#FFFFFF'), 0.7)"),
+                dict(type='hit',x=0,y='=index * rh',w='=box.w',h='=rh',tap=jump)
+            ])])])
     lyrics=[]
     for i in range(3):
         line=label(f"=data.panel.lines[start + {i}] ?? ''",'=clamp(side * 0.058, 14, 30)',
@@ -48,7 +54,7 @@ def add_panel(art):
         **{'let':{'side':height}},
         child=dict(type='column',align='stretch',children=[header,
             dict(type='box',flex=1,align='center',visible='=data.panel.note != null',child=note),
-            *rows,words]))
+            queue,words]))
     for block in art['children']:
         block['visible']="=data.panel.mode != 'lyrics' && data.panel.mode != 'queue' && ("+block.get('visible','=true')[1:]+")"
     art['children'].append(panel)
