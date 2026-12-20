@@ -16,6 +16,35 @@ public final class Stream implements KioskPlugin {
     private volatile long generation;
     private boolean stopped;
     private int events;
+    private boolean playing, holding;
+    private ScheduledFuture<?> release;
+
+    // Only a playback transition opens the screen. A manual dismissal lasts
+    // until idle, even when tracks, artwork or volume change.
+    private synchronized void syncScreen(){
+        boolean enabled=Boolean.TRUE.equals(settings.get("musicScreen"));
+        if(enabled && playing){
+            if(release!=null){release.cancel(false);release=null;}
+            if(holding) return;
+            holding=true;
+            host.executeCommand("setScreensaverMode",Collections.singletonMap("mode","native_dashboard"),(ok,data,error)->{
+                synchronized(Stream.this){
+                    if(stopped || !holding) return;
+                    if(!ok){holding=false;host.status("Native dashboard screensaver unavailable",true);return;}
+                    if(playing) host.executeCommand("startScreensaver",Collections.emptyMap(),(success,result,err)->{});
+                }
+            });
+        }else if(holding){
+            if(!enabled) releaseScreen();
+            else if(release==null) release=workers.schedule(this::releaseScreen,15,TimeUnit.SECONDS);
+        }
+    }
+    private synchronized void releaseScreen(){
+        release=null;
+        if(stopped || !holding || (playing && Boolean.TRUE.equals(settings.get("musicScreen")))) return;
+        holding=false;
+        host.executeCommand("clearScreensaverMode",Collections.emptyMap(),(ok,data,error)->{});
+    }
 
     @Override public synchronized void start(PluginHost h, Map<String,Object> config) {
         host=h;
@@ -49,6 +78,7 @@ public final class Stream implements KioskPlugin {
     @Override public synchronized void configure(Map<String,Object> config){
         if(!config.equals(settings)){
             settings=new HashMap<>(config);
+            syncScreen();
             if(current!=null) refresh();
         }
     }
@@ -58,6 +88,8 @@ public final class Stream implements KioskPlugin {
     }
     private void update(Map<?,?> data){
         if(stopped) return;
+        playing=Boolean.TRUE.equals(data.get("playing"));
+        syncScreen();
         current=new HashMap<>();
         for(String key:new String[]{"active","playerName","title","artist","album","durationMs","artwork"})
             current.put(key,data.get(key));

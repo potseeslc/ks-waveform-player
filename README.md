@@ -24,3 +24,6 @@ The plugin reads player_queues/get_active_queue, checks the current track agains
 Use Python 3, JDK 21 and Android SDK with platform and build tools. Check out [the SDK](https://github.com/jxlarrea/kiosk-satellite-plugins/tree/1e72929e13a0d6ba0d0d63f4109077f374ed6939) alongside the project. Run `python3 build.py ../kiosk-satellite-plugins`. See .github/workflows/check.yml for the exact test and build steps.
 
 Hardware checks still needed on both screen sizes include long titles, pause, rapid album changes, live radio, a track with known analysis, and the correct speaker on a companion tablet. No stock screensaver or player is replaced.
+
+### Automatic playback screen
+Place the full-bleed card on a dedicated native dashboard and select that view under Native Dashboard screensaver. Enable double tap to dismiss for interactive controls, then restore your usual idle mode. Turn off stock Now Playing on play and in place of the screensaver. Enable **Show native dashboard screensaver during music** in the plugin. This uses screensaver.mode for a temporary override and host.control to start the screensaver when playback begins. Double-tap to leave until idle. After 15 seconds of paused or stopped playback, the previous screensaver takes over. Stopping the plugin releases the override.
