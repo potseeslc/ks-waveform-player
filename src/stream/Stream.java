@@ -103,10 +103,53 @@ public final class Stream implements KioskPlugin {
     private int screenFailures, profiles;
     private ScheduledFuture<?> release, retry, screenRetry;
 
+    private boolean shortcutShown, opening;
+    private boolean wantShortcut(){
+        return !stopped && mediaAllowed && holding && !clearing && playing && current!=null
+            && Boolean.TRUE.equals(settings.get("musicScreen"))
+            && Boolean.TRUE.equals(settings.get("floatingShortcut"));
+    }
+    private void syncShortcut(){
+        boolean wanted=wantShortcut();
+        if(wanted==shortcutShown) return;
+        try {
+            if(wanted){
+                // The dashboard layer stays below the screensaver, menu and voice UI.
+                host.showOverlay("music",OverlaySpec.at(OverlaySpec.BOTTOM_RIGHT).size(56,56).inset(16),
+                    (context,theme)->{
+                        android.widget.ImageButton button=new android.widget.ImageButton(context);
+                        button.setContentDescription("Open Stream Player");
+                        button.setImageDrawable(theme.icon("mdi:music","onPrimary"));
+                        android.graphics.drawable.GradientDrawable circle=new android.graphics.drawable.GradientDrawable();
+                        circle.setShape(android.graphics.drawable.GradientDrawable.OVAL);
+                        circle.setColor(theme.color("primary"));
+                        button.setBackground(circle);
+                        button.setPadding(0,0,0,0);
+                        button.setOnClickListener(v->reopen());
+                        return button;
+                    });
+            }else host.hideOverlay("music");
+            shortcutShown=wanted;
+        } catch(RuntimeException unavailable){
+            host.status("Floating shortcut unavailable. Use Quick Controls → Screensaver.",true);
+        }
+    }
+    synchronized void reopen(){
+        if(!wantShortcut() || opening) return;
+        opening=true;
+        host.executeCommand("startScreensaver",Collections.emptyMap(),(ok,data,error)->{
+            synchronized(Stream.this){
+                opening=false;
+                if(!ok && !stopped) host.status("Couldn’t open Stream Player. Tap to retry.",true);
+            }
+        });
+    }
+
     // A successful start holds the override until the pause grace period ends.
     // Never reopen a manually dismissed screen on track or volume changes.
     private synchronized void syncScreen(){
         if(stopped) return;
+        syncShortcut();
         boolean enabled=mediaAllowed && Boolean.TRUE.equals(settings.get("musicScreen"));
         if(enabled && playing){
             if(release!=null){release.cancel(false);release=null;}
@@ -162,6 +205,7 @@ public final class Stream implements KioskPlugin {
     private void releaseScreen(){
         if(release!=null){release.cancel(false);release=null;}
         clearing=true;
+        syncShortcut();
         host.executeCommand("clearScreensaverMode",Collections.emptyMap(),(ok,data,error)->{
             synchronized(Stream.this){
                 if(stopped) return;
@@ -221,14 +265,16 @@ public final class Stream implements KioskPlugin {
         tipDelay=null;
         if(!canShowTip()) return;
         tipDone=true;
-        enqueue("tip",Collections.singletonMap("show",true));
+        Map<String,Object> tip=new HashMap<>();
+        tip.put("show",true);
+        tip.put("shortcut",shortcutShown);
+        enqueue("tip",tip);
         if(tipMarker!=null){
             try {tipMarker.createNewFile();}
             catch(IOException | SecurityException ignored){/* Once this session if storage is read-only. */}
         }
         timers.schedule(()->{
-            Map<String,Object> fade=new HashMap<>();
-            fade.put("show",true);
+            Map<String,Object> fade=new HashMap<>(tip);
             fade.put("fade",true);
             enqueue("tip",fade);
         },6,TimeUnit.SECONDS);
@@ -266,6 +312,7 @@ public final class Stream implements KioskPlugin {
         if(retry!=null) retry.cancel(false);
         openPanel("",0,false);
         current=null;
+        syncShortcut();
         identity=speaker="";
         cardRead++;
         follow("");
@@ -358,10 +405,10 @@ public final class Stream implements KioskPlugin {
         if(stopped) return;
         boolean wasPlaying=playing;
         playing=Boolean.TRUE.equals(data.get("playing"));
-        syncScreen();
         current=new HashMap<>();
         for(String key:new String[]{"active","playerName","title","artist","album","durationMs","artwork"})
             current.put(key,data.get(key));
+        syncScreen();
         String id=Arrays.asList(current.get("active"),current.get("playerName"),current.get("title"),
             current.get("artist"),current.get("album"),current.get("durationMs"),current.get("artwork")).toString();
         // A paused local speaker can retain metadata after MA releases the queue.

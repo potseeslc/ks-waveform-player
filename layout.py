@@ -66,7 +66,7 @@ def add_panel(art):
         margin=10,padding=10,radius=16,fill="=alpha(color('#000000'), 0.82)",
         visible="=config.bleed && data.tip.show == true && data.panel.mode != 'lyrics' && data.panel.mode != 'queue'",
         opacity="=data.tip.fade == true ? 0 : 0.99",animate=300,
-        child=dict(type='text',text='Double-tap the cover to exit.\nQuick Controls → Screensaver to return.',
+        child=dict(type='text',text="=data.tip.shortcut == true ? 'Double-tap the cover to exit. Tap the music note to return.' : 'Double-tap the cover to exit. Quick Controls → Screensaver to return.'",
                    size=14,align='center',color='#FFFFFF',max_lines=4)))
     art['children'].append(panel)
 

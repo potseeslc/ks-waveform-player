@@ -4,12 +4,20 @@ import java.util.*;
 import java.util.concurrent.*;
 import java.util.function.BooleanSupplier;
 import me.jxl.kiosk.plugins.PluginHost;
+import me.jxl.kiosk.plugins.OverlaySpec;
+import me.jxl.kiosk.plugins.OverlayFactory;
 
 // Run the plugin against the real SDK interface without a device or server.
 public class StreamTest implements PluginHost {
     final Map<String,Map<String,Object>> cards=new ConcurrentHashMap<>();
     final Set<String> subscriptions=new HashSet<>();
     volatile int starts, clears, reads, follows, unfollows;
+    volatile boolean shortcut;
+    public void showOverlay(String key,OverlaySpec spec,OverlayFactory factory){
+        assert key.equals("music") && spec.layer().equals(OverlaySpec.LAYER_DASHBOARD);
+        shortcut=true;
+    }
+    public void hideOverlay(String key){assert key.equals("music");shortcut=false;}
     CommandCallback startup;
     String directory;
     public String dataDirectory(){return directory;}
@@ -63,6 +71,11 @@ public class StreamTest implements PluginHost {
             assert host.clears==2 && host.reads==1;
             plugin.onEvent("ks.player.state",playing);
             assert host.starts==2;
+            assert !host.shortcut;
+            plugin.configure(Map.of("connection","Home Assistant bridge","musicScreen",true,"waveforms",false,"floatingShortcut",true));
+            assert host.shortcut;
+            plugin.reopen();
+            assert host.starts==3;
             assert !host.cards.containsKey("tip");
             plugin.onEvent("ks.screensaver.view",Map.of("view","native_dashboard"));
             await(()->Boolean.TRUE.equals(host.cards.getOrDefault("tip",Map.of()).get("show")));
@@ -78,6 +91,9 @@ public class StreamTest implements PluginHost {
             plugin.onEvent("ks.player.state",playing);
             plugin.execute("lyrics",Map.of());
             await(()->host.cards.get("stream").isEmpty());
+            assert !host.shortcut;
+            plugin.reopen();
+            assert host.starts==3;
             assert host.reads==2 && host.clears==3 && host.unfollows==2;
             assert "".equals(host.cards.get("panel").get("mode"));
         } finally {plugin.stop();}

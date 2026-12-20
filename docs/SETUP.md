@@ -25,6 +25,14 @@ Set the card’s **Tap action** to **None** if tapping the background brings up 
 
 Playback opens the card. Double-tap the cover to return to your dashboard until the next idle timeout. Music keeps playing. To return immediately while music plays, open **Quick Controls → Screensaver**. The floating player icon opens Kiosk’s built-in player. A short reminder appears on first use. The plugin saves an empty file on the device to remember that it showed the tip. After 15 seconds of paused or stopped playback, the override clears and the usual screensaver applies. Disabling the plugin also releases its override. To switch back to the stock player, re-enable the two stock options.
 
+## Floating shortcut
+
+1. Set up the music screensaver above. In Stream Player settings, turn on **Floating Stream Player shortcut**.
+2. Play a song. Double-tap the cover to return to the dashboard. Tap the music note in the lower right to reopen Stream Player.
+3. Once that works, turn off **Settings → Media Player → Floating Player → Show the floating player** in Kiosk. That hides the stock player. Turn it back on if you disable the plugin.
+
+The shortcut is off by default. It appears during playback and sits behind Kiosk’s screensaver, menus and voice interface. It opens the music screensaver without sending playback commands.
+
 ## Choose a connection
 
 For a fresh install, **Automatic** uses Kiosk’s Music Assistant login. Choose **Kiosk Satellite** to use that login even if the plugin has saved credentials. If two players have the same name, enter the Music Assistant **Player ID**. The **Speaker override** on the card takes a Home Assistant entity instead. Clear both when moving a screen to another room.
