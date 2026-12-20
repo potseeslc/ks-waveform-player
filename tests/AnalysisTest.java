@@ -30,7 +30,7 @@ public class AnalysisTest {
                 String response=switch(cmd){
                     case "players/all" -> list;
                     case "player_queues/get_active_queue" -> """
-                        {"queue_id":"q","current_index":0,"current_item":{"queue_item_id":"now","duration":180,"media_item":{"media_type":"track","name":"Song","artists":[{"name":"Band"}]},
+                        {"queue_id":"q","current_index":0,"current_item":{"queue_item_id":"now","duration":180,"media_item":{"media_type":"track","name":"Song","version":"Remastered 2012","artists":[{"name":"Band"}]},
                         "streamdetails":{"provider":"library","item_id":"123"}}}
                         """;
                     case "player_queues/items" -> """
@@ -74,7 +74,11 @@ public class AnalysisTest {
             assert api.resolve("Room","").isEmpty();
             assert api.resolve("Room","b").equals("b");
             assert api.fetch("a","Other","Band",180000).isEmpty();
+            assert api.fetch("a","Song (Live)","Band",180000).isEmpty();
+            assert api.fetch("a","Song (Remastered 2012)","Other",180000).isEmpty();
+            assert api.fetch("a","Song (Remastered 2012)","Band",190000).isEmpty();
             assert !calls.contains("audio_analysis/wave_form");
+            assert !api.fetch("a","Song (Remastered 2012)","Band",180000).isEmpty();
             assert !api.fetch("a","Song","Band",180000).isEmpty();
             Panel queue=new Panel(api,"queue",0);
             queue.load("Room","a","Song","Band");
@@ -85,7 +89,7 @@ public class AnalysisTest {
             assert !queue.play(0);
             assert Collections.frequency(calls,"player_queues/play_index")==1;
             Panel words=new Panel(api,"lyrics",0);
-            words.load("Room","a","Song","Band");
+            words.load("Room","a","Song (Remastered 2012)","Band");
             assert words.data.get("times").equals(List.of(12.2));
             assert words.data.get("lines").equals(List.of("Demo"));
             Panel plain=new Panel(api,"lyrics",1);

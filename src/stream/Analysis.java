@@ -92,6 +92,14 @@ final class Analysis {
         return found;
     }
 
+    // Kiosk may display the version that Music Assistant stores separately.
+    static boolean matchesTitle(JSONObject track, String title) {
+        String name=track.optString("name","").trim();
+        String version=track.optString("version","").trim();
+        return !name.isEmpty() && (name.equalsIgnoreCase(title)
+            || (!version.isEmpty() && (name+" ("+version+")").equalsIgnoreCase(title)));
+    }
+
     List<Integer> fetch(String player, String title, String artist, long durationMs) throws Exception {
         Object queue=call("player_queues/get_active_queue",new JSONObject().put("player_id",player));
         if (!(queue instanceof JSONObject)) return Collections.emptyList();
@@ -99,7 +107,7 @@ final class Analysis {
         if (item==null) return Collections.emptyList();
         JSONObject track=item.optJSONObject("media_item"), details=item.optJSONObject("streamdetails");
         if (track==null || details==null || !"track".equals(track.optString("media_type"))
-            || !title.equalsIgnoreCase(track.optString("name"))) return Collections.emptyList();
+            || !Analysis.matchesTitle(track,title)) return Collections.emptyList();
         JSONArray artists=track.optJSONArray("artists");
         if (!artist.isEmpty() && artists!=null && artists.length()>0) {
             String first=artists.getJSONObject(0).getString("name");

@@ -49,7 +49,7 @@ final class Panel {
             return;
         }
         if(track==null || !"track".equals(track.optString("media_type")) ||
-                !title.equalsIgnoreCase(track.optString("name")) ||
+                !Analysis.matchesTitle(track,title) ||
                 (!artist.isEmpty() && !artist.toLowerCase(Locale.ROOT).contains(firstArtist(track).toLowerCase(Locale.ROOT)))){
             data.put("note","No lyrics for this track");return;
         }
