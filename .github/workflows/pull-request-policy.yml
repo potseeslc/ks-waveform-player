@@ -1,0 +1,57 @@
+name: Maintainer pull requests
+
+# Use the trusted base workflow for forks. Never check out or run PR code here.
+on:
+  pull_request_target:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+concurrency:
+  group: pr-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: false
+
+jobs:
+  enforce:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 3
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PR_NUMBER: ${{ github.event.pull_request.number }}
+    steps:
+      - name: Check the author and close outside contributions
+        shell: bash
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          pr="$repo/pulls/$PR_NUMBER"
+          current=$(gh api "$pr")
+          [[ $(jq -er '.state' <<< "$current") == open ]] || exit 0
+          author=$(jq -er '.user.login | @uri' <<< "$current")
+          kind=$(jq -er '.user.type' <<< "$current")
+
+          if [[ "$kind" == User ]]; then
+            role=$(gh api "$repo/collaborators/$author/permission" --jq '.role_name')
+            case "$role" in
+              admin|maintain) exit 0 ;;
+              write|triage|read|none) ;;
+              *) echo "::error::Unrecognized author role. Leaving the PR open."; exit 1 ;;
+            esac
+          elif [[ "$kind" != Bot ]]; then
+            echo "::error::Unrecognized author type. Leaving the PR open."
+            exit 1
+          fi
+
+          gh api "$pr" --method PATCH -f state=closed --silent
+          # Explain the decision once, even if someone reopens the PR.
+          comments="$repo/issues/$PR_NUMBER/comments"
+          marker='<!-- ks-waveform-player:maintainers-only -->'
+          previous=$(gh api "$comments?per_page=100" --paginate --jq '.[] | select(.user.login == "github-actions[bot]") | .body')
+          if [[ "$previous" != *"$marker"* ]]; then
+            message="Thanks for taking the time to contribute. We only accept pull requests from project maintainers, so this PR has been closed without code review.
+
+          We welcome bug reports, suggested fixes and feature ideas through [GitHub Issues]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/issues). Please open an issue or add your details to an existing one."
+            gh api "$comments" --method POST -f body="$marker
+          $message" --silent
+          fi

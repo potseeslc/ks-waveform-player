@@ -104,7 +104,7 @@ Found a bug or have an idea for improving the player? We welcome both. Please us
 - **Reporting a bug?** Tell us what you did, what you expected and what happened. Include your Kiosk Satellite and plugin versions, screen size and connection mode. Leave out tokens, server addresses and private dashboard backups.
 - **Suggesting an improvement?** Describe what you’d like to do and how it would improve your listening experience.
 
-**Only official project maintainers can contribute through pull requests.** We automatically decline all other pull requests without code review. If you have a fix in mind, please describe it in the issue.
+**Pull requests are reserved for project maintainers** with the GitHub Maintain or Admin role. We automatically close other pull requests without code review. If you have a fix in mind, please describe it in the issue.
 
 ## Testing and development
 
