@@ -97,11 +97,18 @@ Kiosk supplies playback status, artwork, transport controls and mute. The card u
 
 If you use **Direct Music Assistant**, the plugin stores a separate token. Use HTTPS. Local HTTP sends that token in clear text. The [connection guide](docs/SETUP.md#choose-a-connection) covers saved logins, HTTP consent and the optional bridge.
 
+## Bug reports and suggestions
+
+Found a bug or have an idea for improving the player? We welcome both. Please use [GitHub Issues](https://github.com/potseeslc/ks-waveform-player/issues) for all bug reports and suggestions. If someone has already opened an issue, add your details there. Otherwise, [open a new issue](https://github.com/potseeslc/ks-waveform-player/issues/new).
+
+- **Reporting a bug?** Tell us what you did, what you expected and what happened. Include your Kiosk Satellite and plugin versions, screen size and connection mode. Leave out tokens, server addresses and private dashboard backups.
+- **Suggesting an improvement?** Describe what you’d like to do and how it would improve your listening experience.
+
+**Only official project maintainers can contribute through pull requests.** We automatically decline all other pull requests without code review. If you have a fix in mind, please describe it in the issue.
+
 ## Testing and development
 
 [Beta test and rollback guide](docs/BETA.md) · [Build and release instructions](docs/RELEASE.md#development)
-
-If you report a problem, include the Kiosk and plugin versions, screen size, connection mode and what happened when you tapped the control. Please leave out tokens, server addresses and private dashboard backups.
 
 ## License
 
