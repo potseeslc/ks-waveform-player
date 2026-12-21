@@ -1,5 +1,7 @@
 # <img src="assets/icon.png" width="52" height="52" align="middle" alt=""> KS Waveform Player
 
+**[Available in Kiosk Satellite’s Community Plugins](https://kiosksatellite.com/plugins/?q=KS%20Waveform%20Player)** · [How to install](#installation)
+
 **The album cover gives the player its colors. The recording gives it its shape.**
 
 KS Waveform Player brings the artwork and sound of each record together on your Kiosk Satellite display. It uses Music Assistant’s audio analysis to draw the waveform of the entire song, then lights it up as you listen.
@@ -40,14 +42,14 @@ The screenshots are from real devices across several beta builds. The current bu
 
 ### Community Plugins (Recommended)
 
-On the device running Kiosk Satellite, tap the button below to open KS Waveform Player. Review the permissions and choose **Trust and install**.
+KS Waveform Player is listed in [Community Plugins](https://kiosksatellite.com/plugins/?q=KS%20Waveform%20Player). On your Kiosk Satellite device, tap the button below, review the permissions and choose **Trust and install**.
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-waveform-player)
 
-If you’re reading this on another device, open Kiosk Satellite on your screen and follow these steps.
+To install directly from Kiosk Satellite, follow these steps.
 
 1. Open **Settings → Plugin Manager** and turn on **Enable Plugins**.
-2. Tap **Browse plugins** to open [Community Plugins](https://kiosksatellite.com/plugins/). Search for **KS Waveform Player**.
+2. Tap **Browse plugins** and search for **KS Waveform Player**.
 3. Select the player with the pink and orange waveform icon, review the permissions and tap **Trust and install**.
 
 If the player doesn’t appear in search, use the button above or add it manually below.
