@@ -38,25 +38,35 @@ The screenshots are from real devices across several beta builds. The current bu
 
 ## Installation
 
-### Install from GitHub
+### Community Plugins (Recommended)
 
-Open this button on your Kiosk Satellite device. Review the permissions and choose **Trust and install**.
+On the device running Kiosk Satellite, tap the button below to open KS Waveform Player. Review the permissions and choose **Trust and install**.
 
 [![Install in Kiosk Satellite](https://kiosksatellite.com/img/badges/plugin-add.svg)](https://kiosksatellite.com/redirect/plugin/?repository=potseeslc/ks-waveform-player)
 
+If you’re reading this on another device, open Kiosk Satellite on your screen and follow these steps.
+
+1. Open **Settings → Plugin Manager** and turn on **Enable Plugins**.
+2. Tap **Browse plugins** to open [Community Plugins](https://kiosksatellite.com/plugins/). Search for **KS Waveform Player**.
+3. Select the player with the pink and orange waveform icon, review the permissions and tap **Trust and install**.
+
+If the player doesn’t appear in search, use the button above or add it manually below.
+
 ### Manual
 
-1. Open **Settings → Plugin Manager** in Kiosk Satellite and turn on **Enable Plugins**.
-2. Choose **Add plugin**, paste `https://github.com/potseeslc/ks-waveform-player` and choose **Preview**.
-3. Review the plugin and choose **Trust and install**.
+1. In **Settings → Plugin Manager**, turn on **Enable Plugins** and tap **Add plugin**.
+2. Paste `https://github.com/potseeslc/ks-waveform-player` and tap **Preview**.
+3. Review the permissions and tap **Trust and install**.
 
-Upgrading from KS Stream Player? Keep the existing plugin and dashboard. The ID is still `ks-stream-player`, so the [release ZIP](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.0/ks-stream-player-0.2.0.zip) keeps its original filename. For a ZIP install, verify the accompanying SHA-256 checksum and install the player ZIP only. ZIP installs need manual updates. The separate Home Assistant bridge is optional.
+**Upgrading from KS Stream Player?** Keep your existing plugin and dashboard. The plugin ID is still `ks-stream-player`. [Check your connection settings](docs/SETUP.md#choose-a-connection) before removing a saved token.
+
+**Installing from a ZIP?** Download the [player ZIP](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.0/ks-stream-player-0.2.0.zip) and verify its [SHA-256 checksum](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.0/ks-stream-player-0.2.0.zip.sha256). Install only the player ZIP in Plugin Manager. ZIP installs need manual updates. The Home Assistant bridge is optional.
 
 ### First play
 
 1. Connect Music Assistant under **Settings → Media Player → Music Assistant**. Under **Player**, pick the speaker this screen should follow. On an Echo Show playing through its own speaker, keep local Sendspin selected.
 2. In the native dashboard editor, choose **Start from template → Plugins → KS Waveform Player**. Pick **Small display**, **Landscape tablet** or **Portrait tablet**. Apply the included skin and leave **Speaker override** blank.
-3. Play a song on that speaker. Check that the title matches, then open **Up next**. If you’re upgrading from a direct connection, [check your saved settings](docs/SETUP.md#choose-a-connection) before removing a token.
+3. Play a song on that speaker. Check that the title matches, then open **Up next**.
 
 If you use the player as a screensaver, turn on **Double tap to dismiss** under **Native Dashboard** in Kiosk’s screensaver settings. This leaves single taps free for the controls.
 
