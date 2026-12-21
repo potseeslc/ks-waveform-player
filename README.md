@@ -58,8 +58,6 @@ If the player doesn’t appear in search, use the button above or add it manuall
 2. Paste `https://github.com/potseeslc/ks-waveform-player` and tap **Preview**.
 3. Review the permissions and tap **Trust and install**.
 
-**Upgrading from KS Stream Player?** Keep your existing plugin and dashboard. The plugin ID is still `ks-stream-player`. [Check your connection settings](docs/SETUP.md#choose-a-connection) before removing a saved token.
-
 **Installing from a ZIP?** Download the [player ZIP](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.0/ks-stream-player-0.2.0.zip) and verify its [SHA-256 checksum](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.0/ks-stream-player-0.2.0.zip.sha256). Install only the player ZIP in Plugin Manager. ZIP installs need manual updates. The Home Assistant bridge is optional.
 
 ### First play
@@ -74,7 +72,7 @@ You can also [add the card to an existing dashboard](docs/SETUP.md#fit-the-card-
 
 ## Settings
 
-Leave **Connection** on **Automatic** for a fresh install. If the speaker name is ambiguous, use **Player ID** for Music Assistant or **Speaker override** for the Home Assistant entity. The [connection guide](docs/SETUP.md#choose-a-connection) covers upgrades, the direct server URL and token, clearing a saved login, and the optional bridge speaker.
+Leave **Connection** on **Automatic** for a fresh install. If the speaker name is ambiguous, use **Player ID** for Music Assistant or **Speaker override** for the Home Assistant entity. The [connection guide](docs/SETUP.md#choose-a-connection) explains how to connect directly, clear a saved login or use the optional bridge.
 
 **Enable waveforms** is on by default. Turn it off for a plain seek bar. **Show native dashboard screensaver during music** and **Floating KS Waveform Player shortcut** are both optional. For a full-screen layout, choose **Full bleed**. Use **Compact layout** on shorter screens.
 

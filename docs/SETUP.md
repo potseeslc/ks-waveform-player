@@ -37,13 +37,9 @@ The shortcut is off by default. It appears during playback and sits behind Kiosk
 
 For a fresh install, **Automatic** uses Kiosk’s Music Assistant login. Choose **Kiosk Satellite** to use that login even if the plugin has saved credentials. If two players have the same name, enter the Music Assistant **Player ID**. The **Speaker override** on the card takes a Home Assistant entity instead. Clear both when moving a screen to another room.
 
-### Upgrading from an older version
+### Saved connections
 
-If you’re keeping your current setup, check **Connection** first.
-
-- **Automatic** checks for a saved bridge speaker first, then a complete direct login. An incomplete direct login sends the player to the bridge.
-- **Automatic** blocks HTTP even if you allowed it before. To keep using HTTP, choose **Direct Music Assistant** and allow local HTTP. An existing explicit Direct selection still applies.
-- If you used the bridge without setting a speaker, select **Home Assistant bridge** to keep it.
+If you save more than one connection, **Automatic** checks for a bridge speaker first, then a complete direct HTTPS login. An incomplete direct login selects the bridge. To use local HTTP, choose **Direct Music Assistant** and explicitly allow unencrypted HTTP.
 
 Once native playback, queue, lyrics and waveforms work, use **Clear saved direct login** in Kiosk Satellite mode on each device. This one-time switch clears the plugin URL, token and HTTP consent. It preserves the player selection and Kiosk account. It does not revoke server tokens or erase backups.
 
