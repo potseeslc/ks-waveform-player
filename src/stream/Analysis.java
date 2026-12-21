@@ -78,7 +78,15 @@ final class Analysis {
                     bytes.write(block,0,n);
                 }
             }
-            Object value=new JSONTokener(bytes.toString("UTF-8")).nextValue();
+            String response=bytes.toString("UTF-8");
+            // Some JSONTokener implementations treat a raw NUL as end of input.
+            if(response.indexOf('\0')>=0) throw new JSONException("Invalid response");
+            JSONTokener tokens=new JSONTokener(response);
+            Object value=tokens.nextValue();
+            while(tokens.more()){
+                if(" \t\r\n".indexOf(tokens.next())<0)
+                    throw new JSONException("Trailing data in response");
+            }
             if (value instanceof JSONObject && ((JSONObject)value).has("result"))
                 return ((JSONObject)value).get("result");
             return value;

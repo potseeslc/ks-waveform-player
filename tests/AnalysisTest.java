@@ -69,6 +69,19 @@ public class AnalysisTest {
                 catch(Exception expected){}
             }
             var api=new Analysis("http://192.168.1.5/api/","fixture",true);
+            String players="["+one+"]";
+            String wrapped="{\"result\":"+players+"}";
+            for(String valid:List.of(players,wrapped)){
+                list=valid+" \t\r\n";
+                assert api.resolve("Room","").equals("a");
+            }
+            for(String bad:List.of(wrapped+"{}",players+" garbage",players+"\0extra",players+"/*comment*/")){
+                list=bad;
+                try { api.resolve("Room",""); throw new AssertionError("Accepted trailing data"); }
+                catch(org.json.JSONException expected){}
+                list=players;
+                assert api.resolve("Room","").equals("a");
+            }
             list="["+one+"]";
             assert api.resolve("Room","").equals("a");
             assert api.resolve("Other","").isEmpty();
