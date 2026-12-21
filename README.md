@@ -28,7 +28,7 @@ Double-tap the cover to return to your dashboard. With the [floating shortcut](d
 
 ## What you need
 
-**[Stable release 0.2.0](https://github.com/potseeslc/ks-waveform-player/releases/tag/v0.2.0)** · [Setup guide](docs/SETUP.md) · [Rollback](docs/BETA.md#rollback)
+**[Stable release 0.2.0](https://github.com/potseeslc/ks-waveform-player/releases/tag/v0.2.0)** · [Setup guide](docs/SETUP.md) · [Rollback](docs/BETA.md#rollback) · [Community support](#community-support)
 
 - An Android 7+ screen running [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) or later. The Echo Show pictured above runs Kiosk Satellite on Android.
 - A speaker selected in Kiosk. For the waveform, use Music Assistant 2.10 or later with analyzed tracks. For speaker matching and extra controls, connect Home Assistant’s Music Assistant integration.
@@ -94,6 +94,15 @@ On a fresh install, **Automatic** uses Kiosk’s Music Assistant login. Kiosk ha
 Kiosk supplies playback status, artwork, transport controls and mute. The card uses Home Assistant to match speakers, fetch missing artwork and send supported controls. Automatic speaker matching needs permission to render templates. The plugin reads the display size locally to fit the card. The optional screensaver setting lets it switch dashboards during playback. The overlay permission lets the optional shortcut draw a movable album cover over the dashboard. There’s no analytics service.
 
 If you use **Direct Music Assistant**, the plugin stores a separate token. Use HTTPS. Local HTTP sends that token in clear text. The [connection guide](docs/SETUP.md#choose-a-connection) covers saved logins, HTTP consent and the optional bridge.
+
+## Community support
+
+[Buzz](https://buzz.xyz/) is a community chat app where you can ask questions in channels and follow replies in threads. Join us for ongoing KS Waveform Player support and general Kiosk Satellite discussion. Buzz is optional and runs separately from the player.
+
+1. On your computer, visit [buzz.xyz](https://buzz.xyz/), choose **Get the app**, and download the installer for your system. Open the download and follow the installation prompts.
+2. Launch Buzz. Choose **I’m new to Buzz** to create an account or **I’ve used Buzz before** to sign in.
+3. Open the community picker, choose **Join a community**, and enter `kswave.communities.buzz.xyz`.
+4. Open **#start-here** for the channel guide. Ask setup or playback questions in **#support**, chat about Kiosk Satellite in **#general**, or share your dashboard in **#showcase**.
 
 ## Bug reports and suggestions
 
