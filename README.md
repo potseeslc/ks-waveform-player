@@ -30,7 +30,7 @@ Double-tap the cover to return to your dashboard. With the [floating shortcut](d
 
 ## What you need
 
-**[Stable release 0.2.0](https://github.com/potseeslc/ks-waveform-player/releases/tag/v0.2.0)** · [Setup guide](docs/SETUP.md) · [Rollback](docs/BETA.md#rollback) · [Community support](#community-support)
+**[Stable release 0.2.1](https://github.com/potseeslc/ks-waveform-player/releases/tag/v0.2.1)** · [Setup guide](docs/SETUP.md) · [Rollback](docs/BETA.md#rollback) · [Community support](#community-support)
 
 - An Android 7+ screen running [Kiosk Satellite 2026.12.28](https://github.com/jxlarrea/kiosk-satellite/releases/tag/2026.12.28) or later. The Echo Show pictured above runs Kiosk Satellite on Android.
 - A speaker selected in Kiosk. For the waveform, use Music Assistant 2.10 or later with analyzed tracks. For speaker matching and extra controls, connect Home Assistant’s Music Assistant integration.
@@ -60,7 +60,7 @@ If the player doesn’t appear in search, use the button above or add it manuall
 2. Paste `https://github.com/potseeslc/ks-waveform-player` and tap **Preview**.
 3. Review the permissions and tap **Trust and install**.
 
-**Installing from a ZIP?** Download the [player ZIP](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.0/ks-stream-player-0.2.0.zip) and verify its [SHA-256 checksum](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.0/ks-stream-player-0.2.0.zip.sha256). Install only the player ZIP in Plugin Manager. ZIP installs need manual updates. The Home Assistant bridge is optional.
+**Installing from a ZIP?** Download the [player ZIP](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.1/ks-stream-player-0.2.1.zip) and verify its [SHA-256 checksum](https://github.com/potseeslc/ks-waveform-player/releases/download/v0.2.1/ks-stream-player-0.2.1.zip.sha256). Install only the player ZIP in Plugin Manager. ZIP installs need manual updates. The Home Assistant bridge is optional.
 
 ### First play
 

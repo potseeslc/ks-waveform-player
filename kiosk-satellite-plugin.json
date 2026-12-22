@@ -4,10 +4,10 @@
   "id": "ks-stream-player",
   "name": "KS Waveform Player",
   "icon": "icon.png",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "minAndroidSdk": 24,
   "minAppVersion": "2026.12.28",
-  "description": "See the waveform, tap to seek and browse the queue or lyrics. The player takes its colors from each album cover.",
+  "description": "Turn your Kiosk Satellite display into a Music Assistant player with album-art colors, a seekable waveform, lyrics and queue controls.",
   "author": "KS Waveform Player contributors",
   "license": "MIT",
   "capabilities": [
